@@ -9,17 +9,19 @@
 
 # ---------------------------------------------------------------------------
 # Runtime data (SQLite database, generated reports, logs)
+# Anchored to the repository root so application packages such as
+# backend/app/reports/ are not silently ignored.
 # ---------------------------------------------------------------------------
-data/
-reports/
-.runtime/
+/data/
+/reports/
+/.runtime/
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
 *.sqlite
 *.sqlite3
-logs/
+/logs/
 *.log
 
 # ---------------------------------------------------------------------------

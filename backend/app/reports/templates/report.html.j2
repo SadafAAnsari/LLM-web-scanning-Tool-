@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ report_title }} - {{ scan.target_label }}</title>
+  <style>
+    :root {
+      --ink: #0f172a; --muted: #475569; --line: #cbd5e1; --bg: #ffffff; --soft: #f8fafc;
+      --critical: #7f1d1d; --high: #b91c1c; --medium: #b45309; --low: #0369a1; --info: #475569;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: var(--soft); color: var(--ink);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.55; }
+    .page { max-width: 1000px; margin: 0 auto; background: var(--bg); padding: 44px 52px 60px; }
+    header.cover { border-bottom: 4px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--muted); font-weight: 600; }
+    h1 { font-size: 28px; margin: 8px 0 4px; }
+    h2 { font-size: 19px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+    h3 { font-size: 15px; margin: 20px 0 6px; }
+    h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 16px 0 4px; }
+    p { margin: 6px 0; }
+    .meta-grid { display: grid; grid-template-columns: 180px 1fr; gap: 4px 16px; margin: 16px 0 8px; }
+    .meta-grid dt { color: var(--muted); font-weight: 600; }
+    .meta-grid dd { margin: 0; }
+    .notice { border-left: 4px solid var(--medium); background: #fffbeb; padding: 12px 14px; margin: 16px 0; }
+    .notice strong { display: block; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 13px; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 7px 9px; }
+    th { background: #f1f5f9; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      color: #fff; letter-spacing: .03em; }
+    .sev-Critical { background: var(--critical); } .sev-High { background: var(--high); }
+    .sev-Medium { background: var(--medium); } .sev-Low { background: var(--low); }
+    .sev-Informational { background: var(--info); }
+    .tag { display: inline-block; padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px;
+      font-size: 11px; color: var(--muted); margin-right: 4px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto;
+      white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.5; }
+    code { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+    .finding { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 18px 0; page-break-inside: avoid; }
+    .finding-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+    .finding-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .meta-line { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ai-block { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px; padding: 12px 14px; margin-top: 12px; }
+    .ai-block h4 { color: #0369a1; }
+    .ai-block .disclaimer { font-size: 11px; color: var(--muted); font-style: italic; margin-bottom: 6px; }
+    ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+    li { margin: 2px 0; }
+    .footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; color: var(--muted); }
+    .small { font-size: 12px; color: var(--muted); }
+    .empty { padding: 16px; background: #fffbeb; border: 1px dashed var(--line); border-radius: 6px; }
+    @media print { body { background: #fff; } .page { padding: 0; max-width: none; } .finding { page-break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="cover">
+    <div class="eyebrow">{{ organisation }}</div>
+    <h1>{{ report_title }}</h1>
+    <p class="small">{{ project_title }}</p>
+  </header>
+
+  <section>
+    <h2>1. Scan identification</h2>
+    <dl class="meta-grid">
+      <dt>Report title</dt><dd>{{ report_title }}</dd>
+      <dt>Scan ID</dt><dd><code>{{ scan.id }}</code></dd>
+      <dt>Author / organisation</dt><dd>{{ author }} - {{ organisation }}</dd>
+      <dt>Report generated</dt><dd>{{ generated_at }}</dd>
+      <dt>Authorised target</dt><dd>{{ scan.target_label }} (<code>{{ scan.target_url }}</code>)</dd>
+      <dt>Scan mode</dt><dd>{{ scan.mode }} (passive, non-destructive)</dd>
+      <dt>Created</dt><dd>{{ scan.created_at }}</dd>
+      <dt>Started</dt><dd>{{ scan.started_at }}</dd>
+      <dt>Finished</dt><dd>{{ scan.finished_at }} (duration {{ scan.duration }})</dd>
+      <dt>Status</dt><dd>{{ scan.status }}</dd>
+      <dt>AI analysis</dt><dd>{{ scan.ai_status }}{% if scan.ai_model %} - model {{ scan.ai_model }}{% endif %}</dd>
+    </dl>
+    {% if scan.error_message %}
+    <div class="notice"><strong>Scan error</strong>{{ scan.error_message }}</div>
+    {% endif %}
+    {% if scan.warning_message %}
+    <div class="notice"><strong>Warnings</strong>{{ scan.warning_message }}</div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>2. Scope, authorisation and methodology</h2>
+    <p>{{ scope_statement }}</p>
+    {% if scan.authorization and scan.authorization.confirmed %}
+    <p class="small"><strong>Authorisation attestation:</strong> confirmed by the operator
+      {% if scan.authorization.confirmed_at %}at {{ scan.authorization.confirmed_at }}{% endif %} before the
+      scan was queued ({{ scan.authorization.statement }}).</p>
+    {% endif %}
+    <p>{{ methodology }}</p>
+    <h4>Scope limitations</h4>
+    <ul>{% for item in limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+    <div class="notice">
+      <strong>Statement on absence of alerts</strong>
+      A scan that returns no alerts is not a "passed" security test. Passive checks only observe what they
+      were configured to observe in the traffic that was crawled. This report must not be presented as proof
+      that the application is free of vulnerabilities.
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Executive summary</h2>
+    <p>{{ executive_summary }}</p>
+    <table aria-label="Findings by severity">
+      <tr><th>Severity (original scanner rating)</th><th>Count</th></tr>
+      {% for severity, count in severity_counts.items() %}
+      <tr><td><span class="badge sev-{{ severity }}">{{ severity }}</span></td><td>{{ count }}</td></tr>
+      {% endfor %}
+      <tr><th>Total unique findings</th><th>{{ total_findings }}</th></tr>
+    </table>
+    {% if category_counts %}
+    <h4>Findings by category</h4>
+    <table aria-label="Findings by category">
+      <tr><th>Category</th><th>Count</th></tr>
+      {% for category, count in category_counts.items() %}<tr><td>{{ category }}</td><td>{{ count }}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+    <p class="small">
+      Confirmed by a human reviewer: {{ confirmed_count }} &middot; Marked false positive: {{ false_positive_count }}.
+      Scanner severity is an initial rating; AI recommendations and human status are recorded separately.
+    </p>
+    <p class="small"><strong>Security posture score:</strong> {{ posture_score }} / 100. This is a communication aid
+      derived from the severity mix, not a certification. A score of 100 only means these passive checks stored no
+      findings.</p>
+    {% if owasp_counts %}
+    <h4>OWASP Top 10 (2021) mapping (heuristic)</h4>
+    <table aria-label="OWASP mapping">
+      <tr><th>OWASP category</th><th>Findings</th></tr>
+      {% for category, count in owasp_counts.items() %}<tr><td>{{ category }}</td><td>{{ count }}</td></tr>{% endfor %}
+    </table>
+    <p class="small">The mapping is keyword-based guidance generated by this report; a human should confirm it.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>4. Attack surface and technology fingerprinting</h2>
+    {% if attack_surface %}
+    <table aria-label="Attack surface summary">
+      <tr><th>Metric</th><th>Value</th></tr>
+      <tr><td>Discovered resources</td><td>{{ attack_surface.total_resources or 0 }}</td></tr>
+      <tr><td>Endpoints</td><td>{{ attack_surface.total_endpoints or 0 }}</td></tr>
+      <tr><td>HTML forms</td><td>{{ attack_surface.total_forms or 0 }}</td></tr>
+      <tr><td>Parameters</td><td>{{ attack_surface.total_parameters or 0 }}</td></tr>
+      <tr><td>API / GraphQL endpoints</td><td>{{ attack_surface.api_endpoints or 0 }}</td></tr>
+      <tr><td>Authentication-required resources</td><td>{{ attack_surface.auth_required or 0 }}</td></tr>
+      <tr><td>Potentially sensitive resources</td><td>{{ attack_surface.sensitive or 0 }}</td></tr>
+      <tr><td>Successfully tested by deterministic checks</td><td>{{ attack_surface.tested or 0 }}</td></tr>
+      <tr><td>Not individually tested</td><td>{{ attack_surface.untested or 0 }}</td></tr>
+    </table>
+    <p class="small">Discovery is passive and bounded. "Not individually tested" does not mean "safe"; it means the
+      configured checks did not issue a dedicated request to that resource.</p>
+    {% else %}
+    <div class="empty">No attack-surface data was recorded for this scan. Reconnaissance may have been disabled or
+      unsupported for this target.</div>
+    {% endif %}
+    {% if technologies %}
+    <h4>Detected technologies</h4>
+    <table aria-label="Technology fingerprints">
+      <tr><th>Technology</th><th>Category</th><th>Confidence</th><th>Evidence</th></tr>
+      {% for tech in technologies %}
+      <tr><td>{{ tech.name }}</td><td>{{ tech.category }}</td><td>{{ (tech.confidence * 100) | round(0) }}%</td><td>{{ tech.evidence }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="small">Fingerprints are passive inferences from headers, cookies and page content. Confidence is a
+      heuristic and can be wrong.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>5. Detailed findings</h2>
+    {% if not findings %}
+    <div class="empty">
+      <strong>No findings were stored for this scan.</strong>
+      <p>This does not mean the application passed. It means the passive checks produced no alert or
+      observation for the traffic that was collected.</p>
+    </div>
+    {% endif %}
+    {% for finding in findings %}
+    <article class="finding">
+      <div class="finding-head">
+        <h3 class="finding-title">{{ loop.index }}. {{ finding.title }}</h3>
+        <span class="badge sev-{{ finding.severity }}">{{ finding.severity }}</span>
+      </div>
+      <div class="meta-line">
+        <span class="tag">Scanner: {{ finding.source }}</span>
+        <span class="tag">Rule: {{ finding.rule_id }}</span>
+        <span class="tag">Category: {{ finding.category }}</span>
+        <span class="tag">Confidence: {{ finding.confidence }}</span>
+        {% if finding.cwe_id %}<span class="tag">CWE-{{ finding.cwe_id }}</span>{% endif %}
+        <span class="tag">OWASP: {{ finding.owasp }}</span>
+        <span class="tag">Human: {{ finding.human_status }}</span>
+      </div>
+      <p><strong>Endpoint:</strong> <code>{{ finding.method }} {{ finding.endpoint }}</code>
+        {% if finding.parameter %}<br /><strong>Parameter:</strong> <code>{{ finding.parameter }}</code>{% endif %}</p>
+
+      <h4>Original scanner output</h4>
+      <p><strong>Severity:</strong> {{ finding.severity }} (as reported by {{ finding.source }})
+        {% if finding.reference_url %}<br /><strong>Scanner reference:</strong> {{ finding.reference_url }}{% endif %}</p>
+      <p>{{ finding.description }}</p>
+
+      <h4>Observable evidence</h4>
+      <pre>{{ finding.evidence }}</pre>
+
+      <h4>Recommended remediation (scanner guidance)</h4>
+      <p>{{ finding.remediation or "No remediation text was supplied by the scanner." }}</p>
+
+      {% if finding.remediation_advice and finding.remediation_advice.status == 'completed' %}
+      <div class="ai-block">
+        <h4>AI remediation proposal (review required)</h4>
+        <p class="disclaimer">Proposed by {{ finding.remediation_advice.model or "a local Ollama model" }} in
+          {{ finding.remediation_advice.language }}. Nothing was changed automatically. A human must review, test
+          and approve every step.</p>
+        <p><strong>Explanation.</strong> {{ finding.remediation_advice.explanation }}</p>
+        <p><strong>Root cause.</strong> {{ finding.remediation_advice.root_cause }}</p>
+        <p><strong>Risk.</strong> {{ finding.remediation_advice.risk }}</p>
+        {% if finding.remediation_advice.remediation_steps %}
+        <p><strong>Step-by-step remediation.</strong></p>
+        <ol>{% for step in finding.remediation_advice.remediation_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if finding.remediation_advice.secure_coding %}
+        <p><strong>Secure coding guidance.</strong></p>
+        <ul>{% for item in finding.remediation_advice.secure_coding %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if finding.remediation_advice.before_code %}
+        <p><strong>Before (illustrative).</strong></p>
+        <pre>{{ finding.remediation_advice.before_code }}</pre>
+        {% endif %}
+        {% if finding.remediation_advice.after_code %}
+        <p><strong>After (illustrative).</strong></p>
+        <pre>{{ finding.remediation_advice.after_code }}</pre>
+        {% endif %}
+        {% if finding.remediation_advice.testing_steps %}
+        <p><strong>Testing recommendations.</strong></p>
+        <ol>{% for step in finding.remediation_advice.testing_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if finding.remediation_advice.verification_steps %}
+        <p><strong>Verification steps.</strong></p>
+        <ol>{% for step in finding.remediation_advice.verification_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if finding.remediation_advice.limitations %}
+        <p><strong>Limitations.</strong></p>
+        <ul>{% for item in finding.remediation_advice.limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if finding.human_notes %}
+      <h4>Human review notes</h4>
+      <p>{{ finding.human_notes }}</p>
+      {% endif %}
+
+      {% if finding.ai and finding.ai.status == 'completed' %}
+      <div class="ai-block">
+        <h4>AI assessed (not human verified)</h4>
+        <p class="disclaimer">Generated by {{ finding.ai.model or "a local Ollama model" }}. Advisory only; may be
+          incomplete or wrong. It does not change the scanner severity and does not confirm the finding.</p>
+        <p><strong>Summary.</strong> {{ finding.ai.summary }}</p>
+        {% if finding.ai.observed_facts %}
+        <p><strong>Observed facts.</strong></p>
+        <ul>{% for fact in finding.ai.observed_facts %}<li>{{ fact }}</li>{% endfor %}</ul>
+        {% endif %}
+        <p><strong>Assessment.</strong> {{ finding.ai.assessment }}</p>
+        <p><strong>Evidence support:</strong> {{ finding.ai.evidence_support }} &middot;
+          <strong>AI severity recommendation:</strong> {{ finding.ai.severity_recommendation }}
+          <span class="small">(distinct from the scanner severity {{ finding.severity }})</span></p>
+        {% if finding.ai.remediation_steps %}
+        <p><strong>Suggested remediation steps.</strong></p>
+        <ol>{% for step in finding.ai.remediation_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if finding.ai.verification_steps %}
+        <p><strong>Safe verification steps.</strong></p>
+        <ol>{% for step in finding.ai.verification_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if finding.ai.limitations %}
+        <p><strong>Uncertainty and limitations.</strong></p>
+        <ul>{% for item in finding.ai.limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if finding.ai.references %}
+        <p><strong>References used.</strong></p>
+        <ul>{% for ref in finding.ai.references %}<li><a href="{{ ref.url }}">{{ ref.title }}</a></li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      {% elif finding.ai %}
+      <h4>AI analysis status</h4>
+      <p class="small">Status: {{ finding.ai.status }}. {{ finding.ai.error_message or "" }}</p>
+      {% else %}
+      <h4>AI analysis status</h4>
+      <p class="small">No AI analysis was requested for this finding.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>6. References</h2>
+    <ul>
+      <li>OWASP Web Security Testing Guide - <a href="https://owasp.org/www-project-web-security-testing-guide/">https://owasp.org/www-project-web-security-testing-guide/</a></li>
+      <li>OWASP Cheat Sheet Series - <a href="https://cheatsheetseries.owasp.org/">https://cheatsheetseries.owasp.org/</a></li>
+      <li>OWASP ZAP alert documentation - <a href="https://www.zaproxy.org/docs/alerts/">https://www.zaproxy.org/docs/alerts/</a></li>
+      <li>MITRE Common Weakness Enumeration - <a href="https://cwe.mitre.org/">https://cwe.mitre.org/</a></li>
+      <li>OWASP Juice Shop - <a href="https://github.com/juice-shop/juice-shop">https://github.com/juice-shop/juice-shop</a></li>
+    </ul>
+    <h4>Recorded scanner configuration</h4>
+    <pre>{{ scan.scanner_config | tojson(indent=2) }}</pre>
+  </section>
+
+  <div class="footer">
+    Generated by {{ project_title }}. This report documents a passive assessment of an authorised
+    application. It is not a certification and must not be represented as proof that the application is secure.
+  </div>
+</div>
+</body>
+</html>
