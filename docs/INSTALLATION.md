@@ -397,9 +397,10 @@ After the reboot:
 1. `.\scripts\start-docker.ps1` — starts Docker Desktop and waits for the engine, then prints
    `docker version` / `docker compose version`. `start-lab.ps1` calls it automatically when the engine is
    down. On the very first launch accept Docker Desktop's subscription agreement once.
-2. Create `.env` with `ZAP_API_KEY`, `LAB_NETWORK_MODE=docker` and (optionally) `ALLOW_CUSTOM_TARGETS=true`
-   and `ALLOW_PRIVATE_TARGETS=false`. Stop the native Juice Shop/ZAP first with
-   `.\scripts\stop-native.ps1`, because port 3000 is published by the container (Ollama keeps running).
+2. Run `.\scripts\start-lab.ps1`. It creates `.env` with a random `ZAP_API_KEY` if the file is missing (or
+   still has the placeholder), defaults `LAB_NETWORK_MODE=docker`, keeps `ALLOW_CUSTOM_TARGETS=true` and
+   `ALLOW_PRIVATE_TARGETS=false`, and builds/starts all four services. Stop the native Juice Shop/ZAP first
+   with `.\scripts\stop-native.ps1`, because port 3000 is published by the container (Ollama keeps running).
    Leave `OLLAMA_BASE_URL` as the native loopback value: Compose deliberately reads
    `OLLAMA_DOCKER_BASE_URL` instead (default `http://host.docker.internal:11434`) because `127.0.0.1`
    inside a container is the container itself. This default was verified working: Docker Desktop proxies
@@ -407,13 +408,17 @@ After the reboot:
    ever reports `ai.available: false`, set the user environment variable `OLLAMA_HOST=0.0.0.0:11434`,
    restart Ollama, and restrict port 11434 with the firewall (the API has no authentication). Scans still
    complete without AI.
-3. Start:
+3. Start (the first command is the whole quick start; the others are the manual equivalent):
 
 ```powershell
-.\scripts\start-lab.ps1 -Mode docker
+.\scripts\start-lab.ps1
 # or
 docker compose up -d --build
 ```
+
+On macOS/Linux use `./scripts/docker-up.sh`, which performs the same `.env` bootstrap and health wait.
+`.dockerignore` files at the repository root and in `frontend/` keep the build context to a few megabytes
+instead of uploading `.venv`, `node_modules` and scan data to the daemon.
 
 4. Open <http://127.0.0.1:8080>.
 5. Stop:
@@ -470,6 +475,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Juice Shop up | `Invoke-WebRequest http://127.0.0.1:3000/` | HTTP 200, title “OWASP Juice Shop” |
 | ZAP up | `.\scripts\start-zap.ps1` | `ZAP is ready (version 2.17.0)` |
 | ZAP API key in sync | health endpoint shows `zap.available: true` | key matches `.env` |
+| Docker quick start | `.env` copied from `.env.example`, then `.\scripts\start-lab.ps1` | placeholder key replaced automatically, four services `healthy`, UI at `:8080` |
 | ZAP passive rules | `GET /JSON/pscan/view/scanners/?apikey=…` | 62 rules (after add-on download) |
 | Ollama up | `ollama list` | `qwen2.5:1.5b-instruct` listed |
 | AI in backend | health endpoint shows `ai.available: true` | model detected |

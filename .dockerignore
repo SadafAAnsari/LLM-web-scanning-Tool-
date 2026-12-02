@@ -1,0 +1,63 @@
+# Build context for backend/Dockerfile (context = repository root).
+# Keep it small: without this file the daemon receives the local .venv,
+# node_modules and scan data on every build (~700 MB on a dev machine).
+
+# Python
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Runtime state (never baked into an image)
+data/
+reports/
+.runtime/
+logs/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# VCS, editors, docs and scratch files
+.git/
+.gitignore
+.vscode/
+.idea/
+docs/
+screenshots/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Not needed by the backend image
+backend/tests/
+scripts/
+README.md
+PROJECT_ARCHITECTURE.md

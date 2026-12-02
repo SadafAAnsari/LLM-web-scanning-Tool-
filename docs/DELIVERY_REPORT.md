@@ -80,8 +80,8 @@ On this machine the native topology was installed and exercised with **real comp
 
 Docker Desktop **4.97.0** (CLI/server 29.9.2, Compose v5.6.1) runs on WSL 2 (**3.0.3**, `docker-desktop`
 distro) after the post-install reboot activated the VM Platform. The full Compose topology was then executed
-with all four containers healthy (`scanner-juice-shop`, `scanner-zap`, `scanner-backend`,
-`scanner-frontend`). A containerised `passive` scan (`e2084a2e26f24b5e968a63a48e330c96`) completed in
+with all four containers healthy (`sentinelai-lab`, `sentinelai-zap`, `sentinelai-api`,
+`sentinelai-app`). A containerised `passive` scan (`e2084a2e26f24b5e968a63a48e330c96`) completed in
 **208 s** with the same **23 findings**, completed AI triage on 6/6 capped findings, and produced HTML
 (70,427 B) and PDF (38,117 B, `%PDF-`) reports through the nginx proxy. Human review was exercised in Docker
 mode with the scanner severity unchanged. Two real Compose defects were found and fixed during this run (see
@@ -279,7 +279,11 @@ patch a system and the UI labels every proposal as requiring human review.
 | Image availability | Docker Hub registry API | **PASS** — `juice-shop:v20.3.0`, `zap-stable:2.17.0` |
 | Docker engine | `docker info` | **PASS** — server 29.9.2, context `desktop-linux` |
 | Docker Compose stack | `docker compose up -d --build`, `docker compose ps` | **PASS** — four services, all `healthy` |
+| Compose naming | `docker compose ps`, `docker images` | **PASS** — project `sentinelai`; containers `sentinelai-app`, `sentinelai-api`, `sentinelai-lab`, `sentinelai-zap`; images `sentinelai-app:local` / `sentinelai-api:local`; old `llm-web-security-scanner-*` images removed |
 | Compose stop/start cycle | `stop-lab.ps1`, then `start-lab.ps1 -Mode docker -NoBuild` | **PASS** — four healthy again; scan history preserved |
+| Fresh-machine bootstrap | `.env` copied from `.env.example` (placeholder key), then `start-lab.ps1 -NoBuild` | **PASS** — placeholder detected, 64-hex key generated, ZAP + backend recreated, four services `healthy`; `start-docker.ps1`/`stop-lab.ps1` no longer abort on native stderr under PowerShell 5.1 |
+| Docker portability scan | `POST /api/scans` `{juice-shop, checks_only, deep}` after rebuild | **PASS** — `8bb01c0f…`, `completed`, 6 findings, all four services `healthy` |
+| Build context hygiene | `.dockerignore` (root + `frontend/`) | **PASS** — `.venv` (74.7 MB), `node_modules` (83.7 MB), `.runtime` (544 MB), `data/`, `reports/`, `.env` excluded from the context |
 | Containerised health | `GET http://127.0.0.1:8080/api/health` | **PASS** — `status=ok`, `zap=true`, `ai=true`, `db=true` |
 | Containerised passive scan | `POST /api/scans` through nginx | **PASS** — `e2084a2e26f24b5e968a63a48e330c96`, `completed`, 208 s, 23 findings |
 | Containerised AI triage | `qwen2.5:1.5b-instruct` via `host.docker.internal` | **PASS** — `completed`, 6/6 capped findings |
@@ -469,6 +473,24 @@ Two Compose defects were found and fixed during this run:
     browser supports it — Share file. The message remains counts and links only, nothing is sent automatically,
     and no provider-specific backend code was added. Verified in the production UI: one button, nine menu items
     (plus Share file in headless Chrome) and zero console errors.
+22. **Docker setup was not one-command on a fresh machine.** Three separate defects:
+    (a) `start-lab.ps1` and `stop-lab.ps1` run with `$ErrorActionPreference='Stop'`, and PowerShell 5.1 converts
+    native stderr into a terminating error — Docker prints normal progress ("Container … Running",
+    "Container … Stopped") to stderr, so the launcher aborted mid-start and `stop-lab.ps1` threw. Every Docker
+    call now goes through a helper that captures stderr as text and trusts only `$LASTEXITCODE`;
+    `start-docker.ps1`'s engine probe got the same treatment, so it can actually fall back to launching Docker
+    Desktop when the engine is down.
+    (b) A `.env` copied straight from `.env.example` kept the placeholder `ZAP_API_KEY`, and Compose refused to
+    start with `set ZAP_API_KEY in .env`. The launcher now detects the placeholder (or an empty key) and
+    generates a 64-character hex key.
+    (c) `Set-Content -Encoding UTF8` writes a BOM on PowerShell 5.1, which can hide the first key from `.env`
+    parsers; the file is now written as UTF-8 without BOM.
+    Also added `.dockerignore` at the root and in `frontend/` so the daemon no longer receives `.venv`
+    (74.7 MB), `node_modules` (83.7 MB), `.runtime` (544 MB), scan data or reports on every build.
+23. The quick start led with the Windows-native path (Python + Node + a prepared `.venv`), which cannot be
+    reproduced on another machine. README §8 is now a single **Quick start** with Docker Compose first
+    (`start-lab.ps1` on Windows, `docker-up.sh` on macOS/Linux, no Python/Node needed) and the native path as
+    §8.2. `-Reset` was added to recreate containers without touching host data.
 
 ---
 

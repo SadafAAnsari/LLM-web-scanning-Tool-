@@ -26,18 +26,25 @@
 .PARAMETER NoBuild
     Skip `docker compose build` and reuse existing images.
 
+.PARAMETER Reset
+    Recreate containers from scratch (`docker compose down -v` first). Host
+    files under data/ and reports/ are bind mounts and are NOT deleted; use
+    scripts/stop-lab.ps1 -PurgeData for that.
+
 .PARAMETER TimeoutSeconds
     How long to wait for Juice Shop to answer. Defaults to 240 seconds.
 
 .EXAMPLE
     .\scripts\start-lab.ps1
     .\scripts\start-lab.ps1 -Mode native
+    .\scripts\start-lab.ps1 -Reset
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('docker', 'native')]
     [string]$Mode = 'docker',
     [switch]$NoBuild,
+    [switch]$Reset,
     [int]$TimeoutSeconds = 240
 )
 
@@ -47,6 +54,38 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ComposeFile = Join-Path $ProjectRoot 'compose.yaml'
 $EnvFile = Join-Path $ProjectRoot '.env'
 $EnvExample = Join-Path $ProjectRoot '.env.example'
+
+# PowerShell 5.1 turns a native command's stderr into a terminating error while
+# $ErrorActionPreference is 'Stop'. Docker writes normal progress ("Container
+# ... Running", "Image ... Built") to stderr, so every docker call goes through
+# this helper: stderr is captured as text and only the exit code decides.
+function Invoke-Docker {
+    param(
+        [Parameter(Mandatory)] [string[]]$Arguments,
+        [switch]$Quiet
+    )
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($Quiet) {
+            & docker @Arguments *> $null
+        }
+        else {
+            & docker @Arguments 2>&1 | ForEach-Object {
+                if ($_ -is [System.Management.Automation.ErrorRecord]) {
+                    Write-Host $_.Exception.Message
+                }
+                else {
+                    Write-Host $_
+                }
+            }
+        }
+        return $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
+}
 
 function Assert-Docker {
     $docker = Get-Command 'docker' -ErrorAction SilentlyContinue
@@ -63,8 +102,7 @@ function Assert-Docker {
         throw 'docker was not found on PATH. Install Docker Desktop (see README.md section 5) or use -Mode native.'
     }
 
-    & docker info *> $null
-    if ($LASTEXITCODE -ne 0) {
+    if ((Invoke-Docker -Arguments @('info') -Quiet) -ne 0) {
         Write-Host 'The Docker engine is not running; starting Docker Desktop ...' -ForegroundColor Yellow
         & (Join-Path $PSScriptRoot 'start-docker.ps1')
         if ($LASTEXITCODE -ne 0) {
@@ -73,20 +111,41 @@ function Assert-Docker {
     }
 }
 
+function New-ZapKey {
+    $bytes = New-Object 'byte[]' 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    return (-join ($bytes | ForEach-Object { $_.ToString('x2') }))
+}
+
+function Write-EnvFile {
+    param([Parameter(Mandatory)] [string]$Path, [Parameter(Mandatory)] [string]$Key)
+    $content = Get-Content -Raw -Path $EnvExample
+    $content = $content -replace '(?m)^ZAP_API_KEY=.*$', "ZAP_API_KEY=$Key"
+    # Write UTF-8 without a BOM: a BOM makes the first key in a .env file
+    # invisible to some parsers (including Docker Compose's godotenv).
+    [System.IO.File]::WriteAllText($Path, $content, (New-Object System.Text.UTF8Encoding($false)))
+}
+
 function Initialize-EnvFile {
-    if (Test-Path $EnvFile) {
-        Write-Host 'Using existing .env' -ForegroundColor DarkGray
-        return
-    }
     if (-not (Test-Path $EnvExample)) {
         throw '.env.example is missing; cannot create .env automatically.'
     }
-    $bytes = New-Object 'byte[]' 32
-    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-    $key = -join ($bytes | ForEach-Object { $_.ToString('x2') })
-    $content = Get-Content -Raw -Path $EnvExample
-    $content = $content -replace '(?m)^ZAP_API_KEY=.*$', "ZAP_API_KEY=$key"
-    Set-Content -Path $EnvFile -Value $content -Encoding UTF8 -NoNewline
+
+    if (Test-Path $EnvFile) {
+        $current = Get-Content -Raw -Path $EnvFile
+        if ($current -match '(?m)^ZAP_API_KEY=\s*(replace-with-a-random-hex-string)?\s*$') {
+            # A copied .env.example has no usable key; Compose refuses to start
+            # without one, so fill it in instead of failing with a cryptic error.
+            Write-EnvFile -Path $EnvFile -Key (New-ZapKey)
+            Write-Host 'Existing .env had a placeholder ZAP_API_KEY; generated a real one.' -ForegroundColor Yellow
+        }
+        else {
+            Write-Host 'Using existing .env' -ForegroundColor DarkGray
+        }
+        return
+    }
+
+    Write-EnvFile -Path $EnvFile -Key (New-ZapKey)
     Write-Host 'Created .env with a freshly generated ZAP_API_KEY (git-ignored).' -ForegroundColor Yellow
 }
 
@@ -120,15 +179,26 @@ if ($Mode -eq 'docker') {
 
     Push-Location $ProjectRoot
     try {
+        $compose = @('compose', '-f', $ComposeFile)
+
+        if ($Reset) {
+            Write-Host 'Reset requested: recreating containers (data/ and reports/ on the host are kept) ...' -ForegroundColor Yellow
+            if ((Invoke-Docker -Arguments ($compose + @('down', '-v'))) -ne 0) {
+                throw 'docker compose down -v failed.'
+            }
+        }
+
         if (-not $NoBuild) {
             Write-Host 'Building images (first run downloads Juice Shop, ZAP and base images) ...' -ForegroundColor Cyan
-            & docker compose -f $ComposeFile build
-            if ($LASTEXITCODE -ne 0) { throw 'docker compose build failed.' }
+            if ((Invoke-Docker -Arguments ($compose + @('build'))) -ne 0) {
+                throw 'docker compose build failed.'
+            }
         }
 
         Write-Host 'Starting containers ...' -ForegroundColor Cyan
-        & docker compose -f $ComposeFile up -d
-        if ($LASTEXITCODE -ne 0) { throw 'docker compose up failed.' }
+        if ((Invoke-Docker -Arguments ($compose + @('up', '-d'))) -ne 0) {
+            throw 'docker compose up failed.'
+        }
     }
     finally { Pop-Location }
 

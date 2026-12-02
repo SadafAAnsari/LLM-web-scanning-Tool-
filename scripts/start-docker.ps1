@@ -45,8 +45,18 @@ function Get-DockerCli {
 
 function Test-Engine {
     param([Parameter(Mandatory)] [string]$Cli)
-    & $Cli info --format '{{.ServerVersion}}' *> $null
-    return ($LASTEXITCODE -eq 0)
+    # PowerShell 5.1 treats native stderr as a terminating error when
+    # $ErrorActionPreference is 'Stop'. "docker info" writes to stderr while the
+    # engine is still starting, so relax the preference around the probe.
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $Cli info --format '{{.ServerVersion}}' *> $null
+        return ($LASTEXITCODE -eq 0)
+    }
+    finally {
+        $ErrorActionPreference = $previous
+    }
 }
 
 $cli = Get-DockerCli

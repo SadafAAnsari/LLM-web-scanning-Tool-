@@ -460,10 +460,10 @@ Windows host
 
 ```text
 host loopback
-├── 127.0.0.1:3000  juice-shop ─┐
-├── 127.0.0.1:8000  backend ────┤ scanner-labnet 172.28.0.0/24
-├── 127.0.0.1:8080  frontend ───┤   zap 172.28.0.10:8080 (no host port)
-└── host.docker.internal:11434 ─┘   (Ollama on the host)
+├── 127.0.0.1:3000  sentinelai-lab ─┐
+├── 127.0.0.1:8000  sentinelai-api ─┤ sentinelai-labnet 172.28.0.0/24
+├── 127.0.0.1:8080  sentinelai-app ─┤   sentinelai-zap 172.28.0.10:8080 (no host port)
+└── host.docker.internal:11434 ─────┘   (Ollama on the host)
 ```
 
 `LAB_NETWORK_MODE=docker` resolves the target to `http://juice-shop:3000`. Images are pinned:

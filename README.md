@@ -232,7 +232,7 @@ llm-web-security-scanner/
 │   │   ├── services/        # orchestration, monitoring, remediation, resolution guides, redaction
 │   │   ├── config.py        # typed settings (.env aware)
 │   │   └── main.py          # application factory
-│   ├── tests/               # 173 pytest tests
+│   ├── tests/               # 186 pytest tests
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -241,14 +241,16 @@ llm-web-security-scanner/
 │   │   ├── lib/             # typed API client, formatters, types, auto-download queue
 │   │   └── pages/           # 12 dashboard sections plus scan/finding detail
 │   ├── nginx.conf
+│   ├── .dockerignore
 │   └── Dockerfile
 ├── config/approved_targets.json
 ├── knowledge_base/security_guidance.json
-├── scripts/                 # PowerShell helpers
+├── scripts/                 # PowerShell helpers (docker-up.sh for macOS/Linux)
 ├── docs/
 │   ├── INSTALLATION.md      # install and verification guide
 │   └── DELIVERY_REPORT.md   # final report, sections A-M
 ├── compose.yaml
+├── .dockerignore
 ├── .env.example
 ├── PROJECT_ARCHITECTURE.md
 └── README.md
@@ -297,7 +299,63 @@ llm-web-security-scanner/
 
 ---
 
-## 8. Quick start (Windows, native)
+## 8. Quick start
+
+### 8.1 Docker Compose (recommended — any OS, no Python or Node needed)
+
+The only prerequisite is Docker Desktop (Windows/macOS) or Docker Engine with Compose v2 (Linux).
+Everything else — Python, Node, nginx, ZAP and Juice Shop — runs in containers.
+
+```powershell
+cd C:\Users\lenovo\llm-web-security-scanner
+.\scripts\start-lab.ps1
+```
+
+On macOS or Linux:
+
+```sh
+./scripts/docker-up.sh
+```
+
+The script:
+
+1. starts Docker Desktop if the engine is not running (Windows);
+2. creates `.env` with a random `ZAP_API_KEY` on first run, or replaces the
+   `replace-with-a-random-hex-string` placeholder;
+3. builds the backend and frontend images (`.dockerignore` keeps the build
+   context small, so it does not upload `.venv`, `node_modules` or scan data);
+4. starts Juice Shop, ZAP, the API and the UI, then waits until they answer.
+
+| URL | Service |
+| --- | --- |
+| <http://127.0.0.1:8080> | SENTINELAI UI (nginx) |
+| <http://127.0.0.1:8000/docs> | API / Swagger |
+| <http://127.0.0.1:3000> | OWASP Juice Shop lab |
+
+The first run downloads about 1.4 GB of images and takes a few minutes; later runs start in seconds.
+Stop with `docker compose down` (scan history stays in `data\` and reports in `reports\`); recreate the
+containers with `.\scripts\start-lab.ps1 -Reset`.
+
+> The third-party images are published for `linux/amd64`. Docker Desktop runs them under emulation on a CPU
+> without a matching build (for example Apple silicon), which works but is slower.
+
+Verified on this machine: from a `.env` copied straight out of `.env.example` (placeholder `ZAP_API_KEY`),
+`.\scripts\start-lab.ps1` generated a real key, recreated ZAP and the backend, and all four services reached
+`healthy`; a `checks_only` + `deep` scan then completed with 6 findings.
+
+AI is optional. Without Ollama the stack still starts and every scan completes; `/api/health` simply reports
+`ai.available: false`. To enable it, install Ollama and pull a model, then start the stack again — the
+container reaches a loopback-only Ollama through `host.docker.internal` (see §11).
+
+Equivalent manual commands:
+
+```powershell
+Copy-Item .env.example .env      # set ZAP_API_KEY to a random hex string
+docker compose up -d --build
+docker compose ps
+```
+
+### 8.2 Windows native (Python + Node)
 
 The project already contains a prepared `.venv` on this machine. From the project root:
 
@@ -526,7 +584,7 @@ Start the engine and the stack:
 .\scripts\start-docker.ps1       # launches Docker Desktop and waits for the engine
 docker info
 docker compose version
-.\scripts\start-lab.ps1 -Mode docker
+.\scripts\start-lab.ps1          # default mode is docker; creates .env if missing
 ```
 
 On the very first launch Docker Desktop asks you to accept its subscription agreement; accept it once and
@@ -562,13 +620,10 @@ found and fixed during the first real run:
 1. Install Docker Desktop with the WSL2 backend:
    <https://docs.docker.com/desktop/setup/install/windows-install/>
 2. Start Docker Desktop and confirm `docker version` works.
-3. Create `.env` from `.env.example` and set `ZAP_API_KEY`.
+3. Run `.\scripts\start-lab.ps1` — it creates `.env` from `.env.example` and fills in a random `ZAP_API_KEY`.
 
 ```powershell
 cd C:\Users\lenovo\llm-web-security-scanner
-Copy-Item .env.example .env
-# edit .env: ZAP_API_KEY=<random hex>
-
 .\scripts\start-lab.ps1          # builds and starts all four services
 ```
 
@@ -580,20 +635,25 @@ docker compose ps
 docker compose logs -f backend
 ```
 
-| Service | Image | Host port | Notes |
-| --- | --- | --- | --- |
-| `juice-shop` | `bkimminich/juice-shop:v20.3.0` | `127.0.0.1:3000` | Intentionally vulnerable lab |
-| `zap` | `zaproxy/zap-stable:2.17.0` | **none** | API reachable only from `labnet` |
-| `backend` | built from `backend/Dockerfile` | `127.0.0.1:8000` | Non-root uid 10001 |
-| `frontend` | built from `frontend/Dockerfile` | `127.0.0.1:8080` | nginx + CSP |
+| Service | Container | Image | Host port | Notes |
+| --- | --- | --- | --- | --- |
+| `juice-shop` | `sentinelai-lab` | `bkimminich/juice-shop:v20.3.0` | `127.0.0.1:3000` | Intentionally vulnerable lab |
+| `zap` | `sentinelai-zap` | `zaproxy/zap-stable:2.17.0` | **none** | API reachable only from `sentinelai-labnet` |
+| `backend` | `sentinelai-api` | `sentinelai-api:local` (from `backend/Dockerfile`) | `127.0.0.1:8000` | Non-root uid 10001 |
+| `frontend` | `sentinelai-app` | `sentinelai-app:local` (from `frontend/Dockerfile`) | `127.0.0.1:8080` | nginx + CSP |
+
+The Compose project is named **`sentinelai`**, so Docker Desktop shows one group with four containers:
+`sentinelai-app` (the UI you open), `sentinelai-api`, `sentinelai-lab` and `sentinelai-zap`. Images built
+locally are tagged `sentinelai-app:local` and `sentinelai-api:local`, which keeps the Images tab free of
+generic `llm-web-security-scanner-*` names.
 
 Open <http://127.0.0.1:8080>.
 
 Network design:
 
-- Compose network `scanner-labnet` uses the fixed subnet `172.28.0.0/24`.
+- Compose network `sentinelai-labnet` uses the fixed subnet `172.28.0.0/24`.
 - ZAP is pinned to `172.28.0.10`; its API allow-list accepts only `localhost`/`127.0.0.1` (image
-  healthcheck) and `zap`/`172.28.0.*` (backend on `labnet`) — never `.*`.
+  healthcheck) and `zap`/`172.28.0.*` (backend on `sentinelai-labnet`) — never `.*`.
 - ZAP publishes **no** host port, so the API cannot be reached from the LAN or the internet.
 - Juice Shop, the API and the UI bind to `127.0.0.1` only.
 
@@ -614,6 +674,54 @@ Switching from the native lab to Compose: stop the native services first, becaus
 
 > The `deploy.resources.limits` entries are advisory under plain Compose; they document intended memory
 > caps for a laptop (Juice Shop 1 GB, ZAP 1.2 GB, backend 512 MB, frontend 128 MB).
+
+### 11.1 Hosting the project on GitHub
+
+The repository ships two workflows and an image overlay so GitHub becomes the source of truth and the
+container registry:
+
+| File | What it does |
+| --- | --- |
+| `.github/workflows/ci.yml` | Runs the 186 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
+| `.github/workflows/publish.yml` | Builds `sentinelai-api` and `sentinelai-app` on `main`/tags and pushes `ghcr.io/<owner>/sentinelai-api:latest` and `:sha` to the GitHub Container Registry |
+| `compose.ghcr.yaml` | Overlay that runs the published images instead of building locally |
+
+One-time setup:
+
+```powershell
+# 1. Create an empty repository on github.com (no README, no .gitignore).
+# 2. From the project root:
+git init
+git add .
+git commit -m "SENTINELAI: passive LLM-assisted web security scanner"
+git branch -M main
+git remote add origin https://github.com/<owner>/<repo>.git
+git push -u origin main
+```
+
+The first push to `main` starts **CI** and **Publish container images**. When the publish job finishes,
+the two packages appear under the repository's **Packages** (or the owner's profile → Packages). Private
+repositories produce private packages; make them public in *Package settings → Change visibility* if you
+want anonymous pulls.
+
+Run the published images on any machine with Docker (no clone of the source needed beyond these files):
+
+```powershell
+# .env with ZAP_API_KEY is still required
+$env:GHCR_OWNER = "your-github-username"
+docker compose -f compose.yaml -f compose.ghcr.yaml up -d
+```
+
+```sh
+GHCR_OWNER=your-github-username docker compose -f compose.yaml -f compose.ghcr.yaml up -d
+```
+
+Pin a release with `GHCR_TAG=v1.0.0` (the publish workflow also tags `v*` pushes with their semver).
+`docker compose -f compose.yaml -f compose.ghcr.yaml pull` updates an existing deployment.
+
+> GitHub hosts the **code and the images**, not a long-running server. To get a browser-accessible instance
+> without a local machine, open the repository in a Codespace with the Docker-in-Docker feature and run the
+> same `docker compose up -d --build` command there, then forward port 8080.
 
 ---
 
@@ -1283,7 +1391,7 @@ Full evidence, including the real scan ids and timings, is in
 | Compose stack | `docker compose up -d --build`, `docker compose ps` | **PASS** — four services, all `healthy` |
 | Compose stop/start cycle | `stop-lab.ps1`, then `start-lab.ps1 -Mode docker -NoBuild` | **PASS** — four healthy again; scan `e2084…` and its 23 findings persisted |
 | Containerised health | `GET http://127.0.0.1:8080/api/health` via nginx | **PASS** — `status=ok`, `zap=true`, `ai=true`, `db=true` |
-| Containerised `passive` scan | real ZAP + Juice Shop inside `scanner-labnet` | **PASS** — scan `e2084a2e26f24b5e968a63a48e330c96`, `completed`, 208 s, 23 findings (17 medium, 3 low, 3 info) |
+| Containerised `passive` scan | real ZAP + Juice Shop inside `sentinelai-labnet` | **PASS** — scan `e2084a2e26f24b5e968a63a48e330c96`, `completed`, 208 s, 23 findings (17 medium, 3 low, 3 info) |
 | Containerised AI triage | `qwen2.5:1.5b-instruct` via `host.docker.internal` | **PASS** — `completed`, 6/6 capped findings |
 | Containerised reports | HTML + PDF via nginx proxy | **PASS** — 70,427 B HTML, 38,117 B PDF, `%PDF-` |
 | Real custom-target scan (own lab) | `POST /api/scans` custom `http://juice-shop:3000/rest`, temporary `ALLOW_PRIVATE_TARGETS=true` | **PASS** — scan `854f09f9…`, `completed`, 5 findings confined to `/rest`, AI 5/5, HTML 35,985 B, PDF 24,174 B |
@@ -1300,7 +1408,7 @@ Full evidence, including the real scan ids and timings, is in
 
 The earlier `checks_only` scan used `python -m http.server 3000` as a **stand-in origin** on the approved
 host and port, not Juice Shop. The passive scan above used the real OWASP Juice Shop 20.3.0 release and a
-real ZAP 2.17.0 daemon. The containerised run repeated it with Juice Shop and ZAP inside `scanner-labnet`
+real ZAP 2.17.0 daemon. The containerised run repeated it with Juice Shop and ZAP inside `sentinelai-labnet`
 (scan `e2084a2e26f24b5e968a63a48e330c96`).
 
 ### Issues found and fixed during live verification

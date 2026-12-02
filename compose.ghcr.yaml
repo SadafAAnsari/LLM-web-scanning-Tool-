@@ -1,0 +1,18 @@
+# Overlay for running the images published by .github/workflows/publish.yml
+# instead of building them locally.
+#
+#   $env:GHCR_OWNER = "your-github-username"
+#   docker compose -f compose.yaml -f compose.ghcr.yaml up -d
+#
+# Or on macOS/Linux:
+#   GHCR_OWNER=your-github-username docker compose -f compose.yaml -f compose.ghcr.yaml up -d
+#
+# ZAP_API_KEY still comes from .env (the launcher scripts create it).
+services:
+  backend:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER to the GitHub user or org that owns the packages}/sentinelai-api:${GHCR_TAG:-latest}
+    pull_policy: always
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER to the GitHub user or org that owns the packages}/sentinelai-app:${GHCR_TAG:-latest}
+    pull_policy: always

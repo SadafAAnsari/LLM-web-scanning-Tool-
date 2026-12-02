@@ -10,13 +10,16 @@
 # Start:   docker compose up -d --build
 # Stop:    docker compose down
 # Reset:   docker compose down -v   (deletes lab data and reports)
+#
+# Compose project `sentinelai`; containers: sentinelai-app (UI),
+# sentinelai-api, sentinelai-lab and sentinelai-zap.
 
-name: llm-web-security-scanner
+name: sentinelai
 
 services:
   juice-shop:
     image: bkimminich/juice-shop:v20.3.0
-    container_name: scanner-juice-shop
+    container_name: sentinelai-lab
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -44,7 +47,7 @@ services:
 
   zap:
     image: zaproxy/zap-stable:2.17.0
-    container_name: scanner-zap
+    container_name: sentinelai-zap
     restart: unless-stopped
     # Headless daemon as documented by the ZAP Docker User Guide. ZAP applies
     # api.addrs to BOTH the request Host header and the source address:
@@ -85,10 +88,11 @@ services:
           memory: 1200m
 
   backend:
+    image: sentinelai-api:local
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: scanner-backend
+    container_name: sentinelai-api
     restart: unless-stopped
     depends_on:
       juice-shop:
@@ -153,10 +157,11 @@ services:
           memory: 512m
 
   frontend:
+    image: sentinelai-app:local
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: scanner-frontend
+    container_name: sentinelai-app
     restart: unless-stopped
     depends_on:
       backend:
@@ -172,7 +177,7 @@ services:
 
 networks:
   labnet:
-    name: scanner-labnet
+    name: sentinelai-labnet
     driver: bridge
     ipam:
       config:

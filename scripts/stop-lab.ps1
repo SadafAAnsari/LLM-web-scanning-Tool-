@@ -41,8 +41,22 @@ Push-Location $ProjectRoot
 try {
     $composeArgs = @('compose', '-f', $ComposeFile, 'down')
     if ($Volumes) { $composeArgs += '-v' }
-    & docker @composeArgs
-    if ($LASTEXITCODE -ne 0) { throw "docker compose down failed with exit code $LASTEXITCODE." }
+
+    # PowerShell 5.1 raises a terminating error for native stderr while
+    # $ErrorActionPreference is 'Stop'; Docker prints "Container ... Stopped"
+    # there, so capture it and trust only the exit code.
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & docker @composeArgs 2>&1 | ForEach-Object {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.Exception.Message }
+            else { Write-Host $_ }
+        }
+        $code = $LASTEXITCODE
+    }
+    finally { $ErrorActionPreference = $previous }
+
+    if ($code -ne 0) { throw "docker compose down failed with exit code $code." }
 }
 finally { Pop-Location }
 

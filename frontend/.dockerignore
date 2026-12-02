@@ -1,0 +1,10 @@
+# Build context for frontend/Dockerfile (context = ./frontend).
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
