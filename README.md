@@ -1544,3 +1544,16 @@ the internet.
 
 This project is submitted for academic assessment. It is not a commercial security product and must not be
 presented as a security certification.
+
+---
+
+## Feedback & support
+
+Built and maintained by **Sadaf Akhtar Ansari**.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Sadaf%20Akhtar%20Ansari-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/sadaf-akhtar-ansari-5276522b1/)
+[![Email](https://img.shields.io/badge/Email-akhtersadaf341%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:akhtersadaf341@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-SadafAAnsari-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SadafAAnsari)
+
+I'd be happy to receive any feedback or code reviews that can help me improve. If this project was useful,
+a ⭐ on [the repository](https://github.com/SadafAAnsari/LLM-web-scanning-Tool-) goes a long way.
