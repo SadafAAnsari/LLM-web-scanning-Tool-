@@ -677,6 +677,7 @@ Switching from the native lab to Compose: stop the native services first, becaus
 
 ### 11.1 Hosting the project on GitHub
 
+Repository: <https://github.com/SadafAAnsari/LLM-web-scanning-Tool-> (private).
 The repository ships two workflows and an image overlay so GitHub becomes the source of truth and the
 container registry:
 
@@ -704,16 +705,24 @@ the two packages appear under the repository's **Packages** (or the owner's prof
 repositories produce private packages; make them public in *Package settings → Change visibility* if you
 want anonymous pulls.
 
-Run the published images on any machine with Docker (no clone of the source needed beyond these files):
+Run the published images on any machine with Docker (no clone of the source needed beyond these files).
+GHCR names are lowercase, so this repository's owner is `sadafaansari`:
 
 ```powershell
 # .env with ZAP_API_KEY is still required
-$env:GHCR_OWNER = "your-github-username"
+$env:GHCR_OWNER = "sadafaansari"
 docker compose -f compose.yaml -f compose.ghcr.yaml up -d
 ```
 
 ```sh
-GHCR_OWNER=your-github-username docker compose -f compose.yaml -f compose.ghcr.yaml up -d
+GHCR_OWNER=sadafaansari docker compose -f compose.yaml -f compose.ghcr.yaml up -d
+```
+
+Because this repository is private, its packages are private too. Authenticate once with a personal access
+token that has `read:packages` (or make the packages public under *Package settings → Change visibility*):
+
+```powershell
+$env:CR_PAT | docker login ghcr.io -u sadafaansari --password-stdin
 ```
 
 Pin a release with `GHCR_TAG=v1.0.0` (the publish workflow also tags `v*` pushes with their semver).

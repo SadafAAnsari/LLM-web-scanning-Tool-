@@ -171,6 +171,7 @@ finding identity for comparisons, and every discovered resource revalidated agai
 | Audit | Append-only application events for scan lifecycle, monitoring and remediation, with secrets redacted |
 | Automation | setup, start backend/frontend, start ZAP, start Juice Shop, tests, lab, stop, install Docker |
 | Deployment | `compose.yaml`, backend/frontend Dockerfiles, nginx config |
+| GitHub hosting | CI (186 tests, `tsc` + Vite, Compose validation), GHCR publishing of `sentinelai-api`/`sentinelai-app`, and a `compose.ghcr.yaml` overlay for running the published images |
 
 Backend: 37+ application files, 11 test files. Frontend: 20+ TS/TSX files after the SENTINELAI extension.
 
@@ -280,6 +281,9 @@ patch a system and the UI labels every proposal as requiring human review.
 | Docker engine | `docker info` | **PASS** — server 29.9.2, context `desktop-linux` |
 | Docker Compose stack | `docker compose up -d --build`, `docker compose ps` | **PASS** — four services, all `healthy` |
 | Compose naming | `docker compose ps`, `docker images` | **PASS** — project `sentinelai`; containers `sentinelai-app`, `sentinelai-api`, `sentinelai-lab`, `sentinelai-zap`; images `sentinelai-app:local` / `sentinelai-api:local`; old `llm-web-security-scanner-*` images removed |
+| Fresh clone | `git clone` of the tracked tree, then `pytest backend/tests` | **PASS** — **186 passed**; no `.env`, database, report or `node_modules` in the clone |
+| GitHub CI | push `1f653b8`, `.github/workflows/ci.yml` | **PASS** — backend job (Python 3.13), frontend job (`tsc --noEmit` + Vite) and Compose validation all green |
+| GHCR publishing | push `1f653b8`, `.github/workflows/publish.yml` | **PASS** — `ghcr.io/sadafaansari/sentinelai-api` and `sentinelai-app` built and pushed (`latest`, branch and SHA tags) |
 | Compose stop/start cycle | `stop-lab.ps1`, then `start-lab.ps1 -Mode docker -NoBuild` | **PASS** — four healthy again; scan history preserved |
 | Fresh-machine bootstrap | `.env` copied from `.env.example` (placeholder key), then `start-lab.ps1 -NoBuild` | **PASS** — placeholder detected, 64-hex key generated, ZAP + backend recreated, four services `healthy`; `start-docker.ps1`/`stop-lab.ps1` no longer abort on native stderr under PowerShell 5.1 |
 | Docker portability scan | `POST /api/scans` `{juice-shop, checks_only, deep}` after rebuild | **PASS** — `8bb01c0f…`, `completed`, 6 findings, all four services `healthy` |
@@ -491,6 +495,11 @@ Two Compose defects were found and fixed during this run:
     reproduced on another machine. README §8 is now a single **Quick start** with Docker Compose first
     (`start-lab.ps1` on Windows, `docker-up.sh` on macOS/Linux, no Python/Node needed) and the native path as
     §8.2. `-Reset` was added to recreate containers without touching host data.
+24. **`.gitignore` hid an application package.** The unanchored `reports/` rule matched `backend/app/reports/`
+    as well as the generated report directory, so the first GitHub Actions run failed on a fresh checkout with
+    `ModuleNotFoundError: No module named 'app.reports'`. Runtime paths are now anchored (`/data/`, `/reports/`,
+    `/logs/`, `/.runtime/`) and the package is tracked. A fresh `git clone` then ran **186 passed** and both
+    workflows (CI and Publish container images) went green on the same commit.
 
 ---
 
