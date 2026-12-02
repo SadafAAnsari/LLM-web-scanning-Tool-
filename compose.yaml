@@ -1,0 +1,182 @@
+# Docker Compose lab for the LLM-Assisted Web Application Security Scanner.
+#
+# Security posture:
+#   * Juice Shop and the frontend are published on 127.0.0.1 only.
+#   * ZAP has NO published port. Its API is reachable only from the backend on
+#     the private `labnet` network and requires ZAP_API_KEY.
+#   * No service uses `network_mode: host` and nothing is exposed beyond the
+#     host loopback interface.
+#
+# Start:   docker compose up -d --build
+# Stop:    docker compose down
+# Reset:   docker compose down -v   (deletes lab data and reports)
+
+name: llm-web-security-scanner
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:v20.3.0
+    container_name: scanner-juice-shop
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - labnet
+    healthcheck:
+      # The Juice Shop image is distroless: it has no /bin/sh, so CMD-SHELL
+      # fails with "stat /bin/sh: no such file or directory". Call the bundled
+      # node binary directly instead (same path as the image's entrypoint).
+      test:
+        - CMD
+        - /nodejs/bin/node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  zap:
+    image: zaproxy/zap-stable:2.17.0
+    container_name: scanner-zap
+    restart: unless-stopped
+    # Headless daemon as documented by the ZAP Docker User Guide. ZAP applies
+    # api.addrs to BOTH the request Host header and the source address:
+    # `localhost`/`127.0.0.1` for the image healthcheck and the labnet
+    # hostnames/addresses for the backend. There is still no host port.
+    command:
+      - zap.sh
+      - -daemon
+      - -host
+      - 0.0.0.0
+      - -port
+      - "8080"
+      - -config
+      - api.addrs.addr.name=(localhost|127\.0\.0\.1|zap|172\.28\.0\.[0-9]+)(:[0-9]+)?
+      - -config
+      - api.addrs.addr.regex=true
+      - -config
+      - api.key=${ZAP_API_KEY:?set ZAP_API_KEY in .env}
+    environment:
+      ZAP_API_KEY: ${ZAP_API_KEY:?set ZAP_API_KEY in .env}
+      ZAP_PORT: "8080"
+      JAVA_OPTS: "-Xmx768m"
+    # Intentionally NO `ports:` mapping: the API stays on the private network.
+    expose:
+      - "8080"
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+    # The official image ships a healthcheck that reads ZAP_PORT.
+    healthcheck:
+      interval: 20s
+      timeout: 8s
+      retries: 15
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1200m
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: scanner-backend
+    restart: unless-stopped
+    depends_on:
+      juice-shop:
+        condition: service_healthy
+      zap:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LAB_NETWORK_MODE: docker
+      DATABASE_URL: sqlite:////app/data/scanner.db
+      DATA_DIR: /app/data
+      REPORTS_DIR: /app/reports
+      APPROVED_TARGETS_FILE: /app/config/approved_targets.json
+      KNOWLEDGE_BASE_FILE: /app/knowledge_base/security_guidance.json
+      # Permit explicitly authorised websites in addition to the bundled lab.
+      # The API enforces the authorisation attestation itself.
+      ALLOW_CUSTOM_TARGETS: ${ALLOW_CUSTOM_TARGETS:-true}
+      # Off by default. Widens SSRF surface to private/loopback staging hosts;
+      # cloud-metadata addresses stay blocked.
+      ALLOW_PRIVATE_TARGETS: ${ALLOW_PRIVATE_TARGETS:-false}
+      ZAP_BASE_URL: http://zap:8080
+      ZAP_API_KEY: ${ZAP_API_KEY:?set ZAP_API_KEY in .env}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      # Ollama runs natively on Windows; Docker Desktop resolves this name.
+      # Deliberately NOT ${OLLAMA_BASE_URL}: the .env used for native mode
+      # points at 127.0.0.1, which inside this container is the container
+      # itself. Override with OLLAMA_DOCKER_BASE_URL only if Ollama lives
+      # somewhere else.
+      OLLAMA_BASE_URL: ${OLLAMA_DOCKER_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      AI_MAX_FINDINGS_PER_SCAN: ${AI_MAX_FINDINGS_PER_SCAN:-6}
+      AI_TRIAGE_ASYNC: ${AI_TRIAGE_ASYNC:-true}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173
+      SCAN_MAX_DURATION_SECONDS: ${SCAN_MAX_DURATION_SECONDS:-55}
+      SCAN_MAX_REQUESTS: ${SCAN_MAX_REQUESTS:-150}
+      SCAN_CRAWL_DEPTH: ${SCAN_CRAWL_DEPTH:-2}
+      SCAN_MAX_CONCURRENCY: ${SCAN_MAX_CONCURRENCY:-2}
+      RECON_MAX_PAGES: ${RECON_MAX_PAGES:-6}
+      RECON_MAX_RESOURCES: ${RECON_MAX_RESOURCES:-300}
+      DEEP_RECON_MAX_PAGES: ${DEEP_RECON_MAX_PAGES:-25}
+      DEEP_RECON_MAX_RESOURCES: ${DEEP_RECON_MAX_RESOURCES:-800}
+      DEEP_SCAN_MAX_REQUESTS: ${DEEP_SCAN_MAX_REQUESTS:-300}
+      DEEP_MAX_CONCURRENCY: ${DEEP_MAX_CONCURRENCY:-4}
+      DEEP_JS_ASSETS: ${DEEP_JS_ASSETS:-10}
+      DEEP_DISCOVERY_PATHS: ${DEEP_DISCOVERY_PATHS:-14}
+      DEEP_DISCOVERY_ENABLED: ${DEEP_DISCOVERY_ENABLED:-true}
+      ZAP_SPIDER_MAX_CHILDREN: ${ZAP_SPIDER_MAX_CHILDREN:-5}
+      ZAP_PASSIVE_WAIT_SECONDS: ${ZAP_PASSIVE_WAIT_SECONDS:-40}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+    networks:
+      - labnet
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scanner-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - labnet
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+networks:
+  labnet:
+    name: scanner-labnet
+    driver: bridge
+    ipam:
+      config:
+        # A fixed subnet lets ZAP restrict its API to this network only.
+        # If 172.28.0.0/24 clashes with your machine, change it here, in
+        # `api.addrs.addr.name` above and in zap.ipv4_address.
+        - subnet: 172.28.0.0/24

@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "description": "Allow-list of targets this scanner may ever contact. The user interface only selects an id from this list; it never accepts a free-form URL.",
+  "targets": [
+    {
+      "id": "juice-shop",
+      "label": "OWASP Juice Shop (bundled lab)",
+      "description": "Deliberately vulnerable training application. Only the lab instance on port 3000 is approved. Never scan a production or third-party Juice Shop deployment.",
+      "docker_url": "http://juice-shop:3000",
+      "native_url": "http://127.0.0.1:3000",
+      "display_url": "http://localhost:3000",
+      "allowed_hosts": ["juice-shop", "localhost", "127.0.0.1"],
+      "allowed_port": 3000,
+      "allowed_path_prefixes": ["/"],
+      "safe_check_paths": ["/", "/rest/products/search?q=apple", "/api/Products"],
+      "notes": "Crawl depth is limited by the scan profile. Do not point this at any host you do not own."
+    }
+  ]
+}

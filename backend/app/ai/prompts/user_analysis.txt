@@ -1,0 +1,26 @@
+Analyse the following scanner finding from an authorised OWASP Juice Shop lab
+scan. The lab is deliberately vulnerable; still describe impact and remediation
+as you would for a real application.
+
+<finding_metadata>
+__FINDING_METADATA__
+</finding_metadata>
+
+<untrusted_evidence>
+__EVIDENCE__
+</untrusted_evidence>
+
+<reference_guidance>
+__REFERENCES__
+</reference_guidance>
+
+Additional context:
+- Scanner source: __SOURCE__
+- Original scanner severity (authoritative, do not change): __SEVERITY__
+- Analysis input was truncated to __INPUT_CHARS__ characters where necessary.
+- The reference guidance is curated background material. It is not proof that
+  this target is vulnerable.
+
+Return one JSON object matching the schema. Keep the total response concise
+(under 450 words). List at most 5 observed facts, 5 remediation steps, 3
+verification steps, 4 limitations and 3 references.

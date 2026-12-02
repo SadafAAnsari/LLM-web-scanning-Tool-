@@ -1,0 +1,167 @@
+{
+  "$schema_version": 1,
+  "name": "Curated web application security guidance",
+  "license_note": "Each entry is a short paraphrased summary with attribution to its public source. Full guidance remains at the linked URL. These snippets are reference material only; they do not prove that a target is vulnerable.",
+  "documents": [
+    {
+      "id": "owasp-csp",
+      "title": "Content Security Policy Cheat Sheet",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+      "tags": ["security headers", "content security policy", "csp", "xss", "clickjacking", "defence in depth"],
+      "cwe": ["CWE-693", "CWE-1021"],
+      "rules": ["PY-HDR-001"],
+      "text": "Content-Security-Policy lets a site restrict the origins from which scripts, styles, images and frames may load. A restrictive policy reduces the impact of cross-site scripting but does not remove the underlying input-handling flaw. Roll out with Content-Security-Policy-Report-Only first, collect violation reports, then enforce. Avoid unsafe-inline and unsafe-eval; prefer nonces or hashes for scripts. frame-ancestors replaces X-Frame-Options for modern browsers."
+    },
+    {
+      "id": "owasp-http-headers",
+      "title": "HTTP Security Response Headers Cheat Sheet",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",
+      "tags": ["security headers", "x-content-type-options", "referrer-policy", "nosniff", "mime sniffing", "fingerprinting"],
+      "cwe": ["CWE-693", "CWE-200"],
+      "rules": ["PY-HDR-003", "PY-HDR-004", "PY-INF-002"],
+      "text": "Recommended baseline response headers include X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin (or no-referrer), and a frame protection directive. Removing or generalising Server and X-Powered-By reduces fingerprinting. Missing headers are configuration weaknesses and defence-in-depth gaps; they are not proof of an exploitable vulnerability on their own."
+    },
+    {
+      "id": "owasp-hsts",
+      "title": "Transport Layer Security Cheat Sheet - HSTS",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+      "tags": ["transport security", "hsts", "strict-transport-security", "tls", "https", "downgrade"],
+      "cwe": ["CWE-319", "CWE-523"],
+      "rules": ["PY-HDR-002", "PY-TRN-001"],
+      "text": "Strict-Transport-Security instructs browsers to use HTTPS for future requests to the host. A typical value is max-age of at least 31536000 seconds, optionally includeSubDomains. Only add preload after confirming every subdomain supports HTTPS, because preload is difficult to reverse. max-age=0 disables the policy. HSTS requires a valid certificate and correct HTTPS redirects to be useful."
+    },
+    {
+      "id": "owasp-clickjacking",
+      "title": "Clickjacking Defense Cheat Sheet",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html",
+      "tags": ["security headers", "clickjacking", "x-frame-options", "frame-ancestors", "framing"],
+      "cwe": ["CWE-1021"],
+      "rules": ["PY-HDR-005"],
+      "text": "Framing protection prevents an attacker page from embedding the application and tricking users into unintended clicks. Use CSP frame-ancestors 'self' (or 'none') as the modern control and X-Frame-Options: DENY or SAMEORIGIN for legacy browsers. X-Frame-Options ALLOW-FROM is deprecated and not supported by modern browsers."
+    },
+    {
+      "id": "owasp-session-cookies",
+      "title": "Session Management Cheat Sheet - Cookie attributes",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "tags": ["cookie configuration", "session management", "httponly", "secure", "samesite", "session fixation"],
+      "cwe": ["CWE-1004", "CWE-614", "CWE-1275"],
+      "rules": ["PY-CKI-001", "PY-CKI-002", "PY-CKI-003"],
+      "text": "Session cookies should be marked HttpOnly so scripting cannot read them, Secure so they are only sent over HTTPS, and SameSite=Lax or Strict to limit cross-site sending. SameSite=None requires Secure and weakens cross-site protections, so use it only for documented cross-site flows. Cookie flags complement, but do not replace, server-side session validation and rotation after login."
+    },
+    {
+      "id": "owasp-error-handling",
+      "title": "Error Handling Cheat Sheet",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+      "tags": ["error handling", "stack trace", "debug", "information disclosure", "verbose errors"],
+      "cwe": ["CWE-209", "CWE-755"],
+      "rules": ["PY-ERR-001", "PY-ERR-002"],
+      "text": "Applications should return a generic error page with a correlation identifier and log the technical detail server-side. Stack traces, framework names, SQL fragments and debug pages leak internal structure and should be disabled in production. A 5xx response to a benign request suggests an unhandled error path and warrants manual review, not automatic severity escalation."
+    },
+    {
+      "id": "owasp-caching",
+      "title": "Cache-Control for sensitive responses",
+      "source": "OWASP Cheat Sheet Series (Session Management / REST Security)",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "tags": ["cache configuration", "cache-control", "no-store", "sensitive data", "browser history"],
+      "cwe": ["CWE-525"],
+      "rules": ["PY-CAC-001"],
+      "text": "Authenticated or personal data should not be stored by shared caches. Send Cache-Control: no-store (optionally private) on sensitive responses, especially API endpoints and pages that set cookies. Absence of a cache header is an observation: actual exposure depends on intermediaries and browser behaviour, so it should be verified rather than assumed."
+    },
+    {
+      "id": "owasp-fingerprinting",
+      "title": "Fingerprinting and information leakage",
+      "source": "OWASP Web Security Testing Guide - Information Gathering",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
+      "tags": ["information disclosure", "fingerprinting", "server banner", "x-powered-by", "version disclosure"],
+      "cwe": ["CWE-200"],
+      "rules": ["PY-INF-001", "PY-INF-002"],
+      "text": "Server banners and technology headers reveal the stack and sometimes exact versions. This is rarely exploitable alone, but it reduces the effort needed to choose relevant attacks and should be minimised. Verify whether the disclosed version is actually affected by a known issue before raising severity; do not infer a vulnerability from a version string alone."
+    },
+    {
+      "id": "owasp-wstg",
+      "title": "OWASP Web Security Testing Guide - methodology",
+      "source": "OWASP Web Security Testing Guide",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
+      "tags": ["general", "methodology", "testing", "verification", "false positive"],
+      "cwe": [],
+      "rules": [],
+      "text": "A defensible test records scope, authorisation, tools, configuration and limitations. Findings should separate observation from interpretation, state the evidence, and include a reproducible verification step. Automated scanners produce candidate findings; a human reviewer confirms exploitability. Absence of an alert is not evidence that a control works."
+    },
+    {
+      "id": "zap-alerts-docs",
+      "title": "OWASP ZAP Alert documentation",
+      "source": "OWASP ZAP",
+      "url": "https://www.zaproxy.org/docs/alerts/",
+      "tags": ["general", "zap", "passive scan", "alert", "false positive"],
+      "cwe": [],
+      "rules": ["ZAP-10038", "ZAP-10020", "ZAP-10021", "ZAP-10063", "ZAP-10098"],
+      "text": "Each ZAP alert documents its risk, confidence, CWE/WASC mapping, affected instances and suggested solution. ZAP passive rules inspect traffic without sending attack payloads, so their alerts describe observed response characteristics. The confidence field reflects the rule's certainty about the pattern, not a probability that the target is exploitable. Review the instance URL and evidence before accepting an alert."
+    },
+    {
+      "id": "zap-sqli",
+      "title": "SQL injection - detection and verification",
+      "source": "OWASP WSTG / OWASP ZAP alerts",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05-Testing_for_SQL_Injection",
+      "tags": ["injection", "sql injection", "database", "input validation"],
+      "cwe": ["CWE-89"],
+      "rules": ["ZAP-40018", "ZAP-40019", "ZAP-40020", "ZAP-40021", "ZAP-40022"],
+      "text": "SQL injection occurs when untrusted input changes the structure of a database query. Reliable confirmation requires a controlled test that demonstrates a change in query behaviour; error messages alone are only a signal. Remediation is parameterised queries or prepared statements, least-privilege database accounts, input validation and generic error handling. Never claim exploitation success without reproducible evidence."
+    },
+    {
+      "id": "zap-xss",
+      "title": "Cross-site scripting - detection and remediation",
+      "source": "OWASP Cheat Sheet Series - XSS Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "tags": ["cross-site scripting", "xss", "output encoding", "dom", "injection"],
+      "cwe": ["CWE-79"],
+      "rules": ["ZAP-40012", "ZAP-40014", "ZAP-40016", "ZAP-40017", "ZAP-40026", "ZAP-40028"],
+      "text": "XSS arises when untrusted data reaches an HTML, attribute, JavaScript or URL context without context-appropriate encoding. Prevent it with output encoding at the sink, safe DOM APIs, a restrictive Content-Security-Policy, and framework auto-escaping. A reflected payload in a response is evidence of reflection, not automatically proof of executable script execution; confirm in a browser under the authorised scope."
+    },
+    {
+      "id": "owasp-csrf",
+      "title": "Cross-Site Request Forgery Prevention",
+      "source": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "tags": ["cross-site request forgery", "csrf", "samesite", "token", "state changing"],
+      "cwe": ["CWE-352"],
+      "rules": ["ZAP-20012", "ZAP-20014", "ZAP-20015", "ZAP-20016", "ZAP-20017", "ZAP-20018", "ZAP-20019"],
+      "text": "CSRF protection relies on synchroniser tokens, double-submit cookies, or SameSite cookies combined with origin checks. Anti-CSRF tokens must be unpredictable, tied to the user session, and validated server-side for state-changing requests. The absence of a token on a GET endpoint is not a CSRF finding by itself; focus on state-changing operations."
+    },
+    {
+      "id": "owasp-authz",
+      "title": "Authorization and access control",
+      "source": "OWASP Cheat Sheet Series - Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "tags": ["access control", "authorization", "idor", "privilege", "authentication"],
+      "cwe": ["CWE-285", "CWE-639"],
+      "rules": ["ZAP-10057", "ZAP-10101", "ZAP-40003"],
+      "text": "Enforce authorization server-side for every request and deny by default. Validate that the authenticated subject is permitted to act on the specific object, not merely that they are logged in. Prefer centralised policy checks and test with multiple roles. Automated passive scans rarely confirm access-control flaws; manual, authorised testing with test accounts is required."
+    },
+    {
+      "id": "owasp-path-traversal",
+      "title": "Path traversal",
+      "source": "OWASP WSTG - Testing for Path Traversal",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/01-Testing_Directory_Traversal_File_Include",
+      "tags": ["path traversal", "directory traversal", "file include", "filesystem"],
+      "cwe": ["CWE-22"],
+      "rules": ["ZAP-6", "ZAP-7"],
+      "text": "Path traversal occurs when user input influences a filesystem path and can escape the intended directory. Prevent it by avoiding user-controlled paths, resolving and validating against a fixed base directory, and rejecting traversal sequences after canonicalisation. Error messages that echo file paths can help an attacker and should be suppressed."
+    },
+    {
+      "id": "cwe-top25",
+      "title": "CWE Top 25 - weakness classification",
+      "source": "MITRE Common Weakness Enumeration",
+      "url": "https://cwe.mitre.org/top25/archive/2024/2024_cwe_top25.html",
+      "tags": ["general", "cwe", "classification", "weakness", "risk"],
+      "cwe": [],
+      "rules": [],
+      "text": "CWE provides a common language for software weaknesses. Use CWE identifiers to classify findings consistently and to connect them to remediation guidance. CWE classification describes the weakness class, not the severity in a specific deployment; severity depends on exposure, data sensitivity, authentication requirements and observed evidence."
+    }
+  ]
+}
