@@ -677,7 +677,7 @@ Switching from the native lab to Compose: stop the native services first, becaus
 
 ### 11.1 Hosting the project on GitHub
 
-Repository: <https://github.com/SadafAAnsari/LLM-web-scanning-Tool-> (private).
+Repository: <https://github.com/SadafAAnsari/LLM-web-scanning-Tool-> (public).
 The repository ships two workflows and an image overlay so GitHub becomes the source of truth and the
 container registry:
 
@@ -701,9 +701,10 @@ git push -u origin main
 ```
 
 The first push to `main` starts **CI** and **Publish container images**. When the publish job finishes,
-the two packages appear under the repository's **Packages** (or the owner's profile → Packages). Private
-repositories produce private packages; make them public in *Package settings → Change visibility* if you
-want anonymous pulls.
+the two packages appear under the repository's **Packages** (or the owner's profile → Packages). A package
+published to a public repository is public by default; if an older package is still private, open
+*Package settings → Danger Zone → Change visibility → Public* (or authenticate with a token that has
+`read:packages`, as shown below).
 
 Run the published images on any machine with Docker (no clone of the source needed beyond these files).
 GHCR names are lowercase, so this repository's owner is `sadafaansari`:
@@ -718,8 +719,8 @@ docker compose -f compose.yaml -f compose.ghcr.yaml up -d
 GHCR_OWNER=sadafaansari docker compose -f compose.yaml -f compose.ghcr.yaml up -d
 ```
 
-Because this repository is private, its packages are private too. Authenticate once with a personal access
-token that has `read:packages` (or make the packages public under *Package settings → Change visibility*):
+If a pull is denied because a package is still private, authenticate once with a personal access token
+that has `read:packages`:
 
 ```powershell
 $env:CR_PAT | docker login ghcr.io -u sadafaansari --password-stdin
