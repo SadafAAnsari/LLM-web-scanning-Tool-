@@ -4,8 +4,8 @@
     Run the automated test suites.
 
 .DESCRIPTION
-    Runs the backend pytest suite (123 tests) and optionally the frontend
-    TypeScript type-check plus production build.
+    Runs the backend pytest suite and optionally the frontend TypeScript
+    type-check plus production build.
 
     Exit code is 0 only when every selected suite passes, so it is suitable for
     CI or for a final verification step in a report.

@@ -38,7 +38,7 @@ npm run build
 ## Running the checks
 
 ```powershell
-# Backend — 381 tests, no network access
+# Backend — 419 tests, no network access
 .\.venv\Scripts\python.exe -m pytest backend\tests -o addopts="" -q
 
 # Frontend — type-check and build
