@@ -16,7 +16,7 @@ COPY src ./src
 RUN npm run build
 
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 
 RUN rm -rf /usr/share/nginx/html/*
 
