@@ -1,0 +1,13 @@
+# Ruff configuration for the SENTINELAI backend.
+# Run with: python -m ruff check backend
+# The selected rules catch real mistakes (unused imports, undefined names,
+# unsorted imports) without forcing a project-wide reformat.
+
+target-version = "py313"
+line-length = 120
+
+[lint]
+select = ["E", "F", "I"]
+# Long lines are allowed: evidence strings and report wording read better on one
+# line, and the codebase is not auto-formatted.
+ignore = ["E501"]
