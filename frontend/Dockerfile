@@ -2,7 +2,7 @@
 # Multi-stage build: TypeScript is compiled in the builder, then only the
 # static bundle and the nginx config ship in the runtime image.
 
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 # Install dependencies from the lockfile for reproducible builds.
