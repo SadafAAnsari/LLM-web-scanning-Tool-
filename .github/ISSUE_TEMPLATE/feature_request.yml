@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest a capability or improvement for SENTINELAI
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SENTINELAI is deliberately **passive and non-destructive**. Requests for exploitation,
+        brute force or aggressive fuzzing will be closed.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation, not the solution.
+      placeholder: When a scan hits the 55-second budget I cannot tell which checks were skipped...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should SENTINELAI do instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Scanner / checks
+        - Scope and safety controls
+        - AI analysis
+        - Reports (HTML/PDF)
+        - Monitoring and schedules
+        - Frontend / UX
+        - Docker and deployment
+        - Documentation
+        - Other
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you tried, or other tools that solve this.
+
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Constraints
+      options:
+        - label: This keeps the scanner passive and non-destructive
+          required: true
+        - label: This fits inside the 55-second scan budget (or explains why it needs its own mode)
+          required: true
