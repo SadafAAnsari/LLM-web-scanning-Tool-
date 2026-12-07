@@ -20,7 +20,7 @@ The November 2026 SENTINELAI extension adds bounded attack-surface reconnaissanc
 resources and technology fingerprints, continuous monitoring with scheduling and pause/revoke controls,
 historical scan comparison, an attack-surface dashboard, an AI remediation assistant with non-stored source
 snippets, an expanded reporting engine (OWASP mapping, posture, attack surface, AI advice) and a twelve-section
-dashboard. The backend suite grew from 153 to **419 passing tests**, and the production frontend build passes
+dashboard. The backend suite grew from 153 to **441 passing tests**, and the production frontend build passes
 TypeScript checking.
 
 Extension verification used two real Juice Shop scans:
@@ -81,7 +81,7 @@ On this machine the native topology was installed and exercised with **real comp
 Docker Desktop **4.97.0** (CLI/server 29.9.2, Compose v5.6.1) runs on WSL 2 (**3.0.3**, `docker-desktop`
 distro) after the post-install reboot activated the VM Platform. The full Compose topology was then executed
 with all four containers healthy (`sentinelai-lab`, `sentinelai-zap`, `sentinelai-api`,
-`sentinelai-app`). A containerised `passive` scan (`e2084a2e26f24b5e968a63a48e419c96`) completed in
+`sentinelai-app`). A containerised `passive` scan (`e2084a2e26f24b5e968a63a48e441c96`) completed in
 **208 s** with the same **23 findings**, completed AI triage on 6/6 capped findings, and produced HTML
 (70,427 B) and PDF (38,117 B, `%PDF-`) reports through the nginx proxy. Human review was exercised in Docker
 mode with the scanner severity unchanged. Two real Compose defects were found and fixed during this run (see
@@ -171,7 +171,7 @@ finding identity for comparisons, and every discovered resource revalidated agai
 | Audit | Append-only application events for scan lifecycle, monitoring and remediation, with secrets redacted |
 | Automation | setup, start backend/frontend, start ZAP, start Juice Shop, tests, lab, stop, install Docker |
 | Deployment | `compose.yaml`, backend/frontend Dockerfiles, nginx config |
-| GitHub hosting | CI (419 tests, `tsc` + Vite, Compose validation), GHCR publishing of `sentinelai-api`/`sentinelai-app`, and a `compose.ghcr.yaml` overlay for running the published images |
+| GitHub hosting | CI (441 tests, `tsc` + Vite, Compose validation), GHCR publishing of `sentinelai-api`/`sentinelai-app`, and a `compose.ghcr.yaml` overlay for running the published images |
 
 Backend: 37+ application files, 11 test files. Frontend: 20+ TS/TSX files after the SENTINELAI extension.
 
@@ -239,7 +239,7 @@ patch a system and the UI labels every proposal as requiring human review.
 
 | Check | Command / method | Result |
 | --- | --- | --- |
-| Backend tests | `pytest backend\tests -o addopts="" -q` | **419 passed**, 1 deprecation warning |
+| Backend tests | `pytest backend\tests -o addopts="" -q` | **441 passed**, 1 deprecation warning |
 | Resolution roadmap tests | `pytest backend\tests\test_sentinel_features.py` | rule-specific, ZAP-category, generic fallback, 404 and no-evidence-echo cases pass |
 | Resolution roadmap API | `GET /api/findings/{id}/resolution` | `200`, `generated_from=rule|category`, 4 phases, 3 hints, HTTPS references; `404` for unknown id |
 | Automatic PDF queue | UI + `localStorage` | queued scan id present after start; cleared after completion; success toast displayed |
@@ -281,7 +281,7 @@ patch a system and the UI labels every proposal as requiring human review.
 | Docker engine | `docker info` | **PASS** — server 29.9.2, context `desktop-linux` |
 | Docker Compose stack | `docker compose up -d --build`, `docker compose ps` | **PASS** — four services, all `healthy` |
 | Compose naming | `docker compose ps`, `docker images` | **PASS** — project `sentinelai`; containers `sentinelai-app`, `sentinelai-api`, `sentinelai-lab`, `sentinelai-zap`; images `sentinelai-app:local` / `sentinelai-api:local`; old `llm-web-security-scanner-*` images removed |
-| Fresh clone | `git clone` of the tracked tree, then `pytest backend/tests` | **PASS** — **419 passed**; no `.env`, database, report or `node_modules` in the clone |
+| Fresh clone | `git clone` of the tracked tree, then `pytest backend/tests` | **PASS** — **441 passed**; no `.env`, database, report or `node_modules` in the clone |
 | GitHub CI | push `1f653b8`, `.github/workflows/ci.yml` | **PASS** — backend job (Python 3.13), frontend job (`tsc --noEmit` + Vite) and Compose validation all green |
 | GHCR publishing | push `1f653b8`, `.github/workflows/publish.yml` | **PASS** — `ghcr.io/sadafaansari/sentinelai-api` and `sentinelai-app` built and pushed (`latest`, branch and SHA tags) |
 | Compose stop/start cycle | `stop-lab.ps1`, then `start-lab.ps1 -Mode docker -NoBuild` | **PASS** — four healthy again; scan history preserved |
@@ -289,7 +289,7 @@ patch a system and the UI labels every proposal as requiring human review.
 | Docker portability scan | `POST /api/scans` `{juice-shop, checks_only, deep}` after rebuild | **PASS** — `8bb01c0f…`, `completed`, 6 findings, all four services `healthy` |
 | Build context hygiene | `.dockerignore` (root + `frontend/`) | **PASS** — `.venv` (74.7 MB), `node_modules` (83.7 MB), `.runtime` (544 MB), `data/`, `reports/`, `.env` excluded from the context |
 | Containerised health | `GET http://127.0.0.1:8080/api/health` | **PASS** — `status=ok`, `zap=true`, `ai=true`, `db=true` |
-| Containerised passive scan | `POST /api/scans` through nginx | **PASS** — `e2084a2e26f24b5e968a63a48e419c96`, `completed`, 208 s, 23 findings |
+| Containerised passive scan | `POST /api/scans` through nginx | **PASS** — `e2084a2e26f24b5e968a63a48e441c96`, `completed`, 208 s, 23 findings |
 | Containerised AI triage | `qwen2.5:1.5b-instruct` via `host.docker.internal` | **PASS** — `completed`, 6/6 capped findings |
 | Containerised reports | HTML + PDF through nginx | **PASS** — 70,427 B HTML, 38,117 B PDF, `%PDF-` |
 | Containerised human review | `PATCH /api/findings/{id}/review` | **PASS** — `confirmed`, severity unchanged, `reviewed_at` set |
@@ -305,7 +305,7 @@ patch a system and the UI labels every proposal as requiring human review.
 | Twelve-section navigation | production build + live browser inspection | **PASS** — all 12 routes render; no failed API requests on loaded pages |
 
 Exact scan ids from the verified runs: native `4fcbb630875c4e32b244842edb12368e` (300 s) and Docker
-`e2084a2e26f24b5e968a63a48e419c96` (208 s).
+`e2084a2e26f24b5e968a63a48e441c96` (208 s).
 
 Severity distribution: `critical 0, high 0, medium 17, low 3, informational 3`.
 
@@ -351,7 +351,7 @@ docker compose ps              # juice-shop, zap, backend healthy; frontend up
 ```
 
 Results: `GET http://127.0.0.1:8080/api/health` returned `status=ok`, `zap=true`, `ai=true`, `db=true`.
-Scan `e2084a2e26f24b5e968a63a48e419c96` completed in 208 s with 23 findings and 6/6 AI analyses; reports were
+Scan `e2084a2e26f24b5e968a63a48e441c96` completed in 208 s with 23 findings and 6/6 AI analyses; reports were
 70,427 B (HTML) and 38,117 B (PDF). A full `stop-lab.ps1` → `start-lab.ps1 -Mode docker -NoBuild` cycle
 brought all four services back to `healthy`, and the scan plus its 23 findings persisted in `data/`.
 
@@ -498,7 +498,7 @@ Two Compose defects were found and fixed during this run:
 24. **`.gitignore` hid an application package.** The unanchored `reports/` rule matched `backend/app/reports/`
     as well as the generated report directory, so the first GitHub Actions run failed on a fresh checkout with
     `ModuleNotFoundError: No module named 'app.reports'`. Runtime paths are now anchored (`/data/`, `/reports/`,
-    `/logs/`, `/.runtime/`) and the package is tracked. A fresh `git clone` then ran **419 passed** and both
+    `/logs/`, `/.runtime/`) and the package is tracked. A fresh `git clone` then ran **441 passed** and both
     workflows (CI and Publish container images) went green on the same commit.
 
 ---

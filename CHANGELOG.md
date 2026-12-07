@@ -14,8 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Dependabot configuration for pip, npm, Docker and GitHub Actions
 - Backend tests for the posture score, serialisers, audit trail, availability probes,
   resolution guides, configuration loading, domain constants, monitoring comparisons,
-  AI stores, prompt rendering, schema validation, knowledge-base retrieval, the ZAP
-  client, HTML/PDF report rendering and PDF escaping (186 → 419 tests)
+  scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
+  retrieval, the ZAP client, HTML/PDF report rendering and PDF escaping (186 → 441 tests)
 
 ## [0.2.0] — 2026-12-02
 

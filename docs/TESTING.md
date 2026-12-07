@@ -39,6 +39,7 @@ If a change needs a new external call, add a fake at the boundary (see
 | `test_recon.py` | Bounded attack-surface discovery |
 | `test_zap_engine.py` | ZAP client errors, pagination and cancellation |
 | `test_scan_pipeline.py` | End-to-end scan orchestration with fakes |
+| `test_scan_service.py` | Scan validation gates, cancellation and alert filtering |
 | `test_ai.py` | Model output validation and reference filtering |
 | `test_prompts.py` | Prompt rendering, fencing and truncation |
 | `test_ollama_client.py` | Local model client behaviour |
