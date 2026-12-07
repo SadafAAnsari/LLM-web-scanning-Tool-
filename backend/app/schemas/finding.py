@@ -99,12 +99,12 @@ class FindingOut(BaseModel):
     severity: str
     confidence: str | None = None
     human_status: str
-    ai_status: str | None = None
+    ai_status: str = AiStatus.PENDING
     cwe_id: str | None = None
     reference_url: str | None = None
     has_remediation: bool = False
 
-    @field_validator("ai_status")
+    @field_validator("ai_status", mode="before")
     @classmethod
     def _default_ai_status(cls, value: str | None) -> str:
         return value or AiStatus.PENDING
