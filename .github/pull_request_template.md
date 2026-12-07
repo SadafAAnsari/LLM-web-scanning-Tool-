@@ -10,7 +10,7 @@
 
 ## How it was tested
 
-- [ ] `pytest backend/tests -o addopts="" -q` — all 186 tests pass
+- [ ] `pytest backend/tests -o addopts="" -q` — all 273 tests pass
 - [ ] `cd frontend && npm run build` — type-check and Vite build pass
 - [ ] Manually exercised the changed path (describe below)
 
