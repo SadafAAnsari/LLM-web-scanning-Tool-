@@ -232,7 +232,7 @@ llm-web-security-scanner/
 │   │   ├── services/        # orchestration, monitoring, remediation, resolution guides, redaction
 │   │   ├── config.py        # typed settings (.env aware)
 │   │   └── main.py          # application factory
-│   ├── tests/               # 273 pytest tests
+│   ├── tests/               # 330 pytest tests
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -683,7 +683,7 @@ container registry:
 
 | File | What it does |
 | --- | --- |
-| `.github/workflows/ci.yml` | Runs the 273 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
+| `.github/workflows/ci.yml` | Runs the 330 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
 | `.github/workflows/publish.yml` | Builds `sentinelai-api` and `sentinelai-app` on `main`/tags and pushes `ghcr.io/<owner>/sentinelai-api:latest` and `:sha` to the GitHub Container Registry |
 | `compose.ghcr.yaml` | Overlay that runs the published images instead of building locally |
 
@@ -1369,7 +1369,7 @@ Full evidence, including the real scan ids and timings, is in
 
 | Area | Method | Result |
 | --- | --- | --- |
-| Backend unit + integration tests | `pytest` | **PASS** - 273 tests |
+| Backend unit + integration tests | `pytest` | **PASS** - 330 tests |
 | Frontend type-check | `tsc --noEmit` | **PASS** |
 | Frontend production build | `vite build` | **PASS** - 675 modules |
 | API startup | uvicorn on `127.0.0.1:8000` | **PASS** |
