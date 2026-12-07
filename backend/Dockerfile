@@ -2,7 +2,7 @@
 # FastAPI backend + passive scanner. ZAP and Juice Shop run as separate
 # services on the private Compose network.
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
