@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/SadafAAnsari/LLM-web-scanning-Tool-/blob/main/SECURITY.md
+    about: Do not open a public issue for a security problem. Follow the security policy.
+  - name: Question or usage help
+    url: https://github.com/SadafAAnsari/LLM-web-scanning-Tool-/blob/main/docs/TROUBLESHOOTING.md
+    about: Check the troubleshooting guide before opening an issue.
+  - name: Contributing guide
+    url: https://github.com/SadafAAnsari/LLM-web-scanning-Tool-/blob/main/CONTRIBUTING.md
+    about: How to set up the project, run the checks and open a pull request.
