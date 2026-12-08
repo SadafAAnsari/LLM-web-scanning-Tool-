@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, selectinload
 
-from ..constants import AiStatus, ScanStatus
+from ..constants import ScanStatus
 from ..models import AuditLog, DiscoveredResource, Finding, MonitoredTarget, Scan
 from ..schemas.scan import SeverityCounts
 from ..schemas.system import (

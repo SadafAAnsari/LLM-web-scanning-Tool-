@@ -21,7 +21,7 @@ from ..schemas.finding import AiAnalysisOutput
 from ..schemas.remediation import RemediationOutput
 from .llm_client import LLMError, LLMProvider, LLMUnavailableError, OllamaProvider, ProviderStatus
 from .prompts import PROMPT_VERSION, build_analysis_prompts, build_remediation_prompts
-from .retrieval import KnowledgeBase, RetrievedDoc, sanitize_reference_text
+from .retrieval import KnowledgeBase, RetrievedDoc
 
 logger = logging.getLogger(__name__)
 

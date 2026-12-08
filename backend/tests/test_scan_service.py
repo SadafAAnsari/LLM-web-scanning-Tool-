@@ -12,7 +12,6 @@ import uuid
 import pytest
 from app.constants import ScanStatus
 from app.models import Scan
-from app.models.base import utcnow
 from app.scanner.scope_guard import ScopeViolation
 from app.services.scan_service import ScanConflictError, ScanService
 

@@ -5,7 +5,6 @@ import socket
 import pytest
 from app.config import PROJECT_ROOT
 from app.scanner.scope_guard import (
-    ApprovedTarget,
     ScopeViolation,
     assert_public_addresses,
     assert_resolved_addresses,

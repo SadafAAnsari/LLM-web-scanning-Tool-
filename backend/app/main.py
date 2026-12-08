@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from .ai.analyzer import AnalysisService
 from .ai.retrieval import KnowledgeBase, KnowledgeBaseError
 from .api import findings, monitoring, scans, system
-from .config import PROJECT_ROOT, Settings, get_settings
+from .config import Settings, get_settings
 from .database import Database
 from .services.monitoring import MonitoringService
 from .services.scan_service import ScanService

@@ -7,7 +7,6 @@ scanner at the wrong target list, so these are worth pinning.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 from app.config import PROJECT_ROOT, Settings

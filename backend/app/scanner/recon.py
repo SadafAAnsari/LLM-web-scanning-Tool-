@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, urljoin, urlparse, urlsplit
 
 from ..config import Settings
 from .custom_checks import HttpResponse, http_get
-from .scope_guard import ApprovedTarget, ScopeViolation, path_in_scope, validate_scan_url
+from .scope_guard import ApprovedTarget, ScopeViolation, validate_scan_url
 
 MAX_PAGES_DEFAULT = 10
 MAX_RESOURCES_DEFAULT = 300
