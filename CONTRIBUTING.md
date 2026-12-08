@@ -29,6 +29,7 @@ The UI is at <http://127.0.0.1:8080>, the API at <http://127.0.0.1:8000>.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend\requirements.txt
+pip install -r backend\requirements-dev.txt   # adds ruff for linting
 
 cd frontend
 npm ci
@@ -40,6 +41,9 @@ npm run build
 ```powershell
 # Backend — 441 tests, no network access
 .\.venv\Scripts\python.exe -m pytest backend\tests -o addopts="" -q
+
+# Backend lint (pyflakes, import order, pycodestyle)
+.\.venv\Scripts\python.exe -m ruff check backend
 
 # Frontend — type-check and build
 cd frontend
@@ -74,7 +78,8 @@ instead — do not open a public issue.
 
 ## Code style
 
-- Python: 4 spaces, type hints on public functions, docstrings on modules and services
+- Python: 4 spaces, type hints on public functions, docstrings on modules and services; run
+  `python -m ruff check backend` before committing
 - TypeScript/React: 2 spaces, functional components, explicit prop types
 - Markdown/YAML: 2 spaces, one sentence per line is welcome in long paragraphs
-- No formatter is enforced yet; match the file you are editing
+- No formatter is enforced; match the file you are editing

@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Security policy, contribution guidelines and a code of conduct
 - Issue templates for bug reports and feature requests, plus a pull request template
 - Dependabot configuration for pip, npm, Docker and GitHub Actions
+- `ruff.toml` plus a CI lint job, so unused imports, undefined names and import order are checked
 - Backend tests for the posture score, serialisers, audit trail, availability probes,
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base

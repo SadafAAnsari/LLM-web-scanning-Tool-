@@ -1,0 +1,5 @@
+# Developer tooling. Install with:
+#   pip install -r backend/requirements-dev.txt
+# Runtime dependencies come from requirements.txt; this file adds the linter.
+-r requirements.txt
+ruff==0.17.6

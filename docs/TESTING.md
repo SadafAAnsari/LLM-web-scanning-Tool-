@@ -9,6 +9,9 @@ how to add a test that fits the existing patterns.
 # Backend only
 .\.venv\Scripts\python.exe -m pytest backend\tests -o addopts="" -q
 
+# Backend lint
+.\.venv\Scripts\python.exe -m ruff check backend
+
 # Backend and frontend, with a clear pass/fail summary
 .\scripts\run-tests.ps1 -Frontend
 ```
