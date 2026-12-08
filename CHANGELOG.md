@@ -16,7 +16,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Backend tests for the posture score, serialisers, audit trail, availability probes,
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
-  retrieval, the ZAP client, HTML/PDF report rendering and PDF escaping (186 → 441 tests)
+  retrieval, the ZAP client, HTML/PDF report rendering and PDF escaping (186 → 442 tests)
+
+### Fixed
+
+- Remediation requests no longer stall for the SQLite busy timeout; the audit entry is written in
+  the request transaction instead of a second connection that waited on the request's write lock
 
 ## [0.2.0] — 2026-12-02
 

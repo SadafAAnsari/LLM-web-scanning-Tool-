@@ -232,7 +232,7 @@ llm-web-security-scanner/
 │   │   ├── services/        # orchestration, monitoring, remediation, resolution guides, redaction
 │   │   ├── config.py        # typed settings (.env aware)
 │   │   └── main.py          # application factory
-│   ├── tests/               # 441 pytest tests
+│   ├── tests/               # 442 pytest tests
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -572,7 +572,7 @@ Verified results (2026-10-31):
 | `docker compose version` | `v5.6.1` |
 | `docker compose ps` | all four services `healthy` |
 | `GET http://127.0.0.1:8080/api/health` | `status=ok`, `zap=true`, `ai=true`, `db=true` |
-| Passive scan `e2084a2e26f24b5e968a63a48e441c96` | `completed`, 208 s (05:35:08 → 05:38:36), 23 findings (17 medium, 3 low, 3 informational) |
+| Passive scan `e2084a2e26f24b5e968a63a48e442c96` | `completed`, 208 s (05:35:08 → 05:38:36), 23 findings (17 medium, 3 low, 3 informational) |
 | AI triage in Docker mode | `completed`, 6/6 capped findings, model `qwen2.5:1.5b-instruct` |
 | Reports via nginx proxy | HTML 70,427 B, PDF 38,117 B with `%PDF-` signature |
 | Human review in Docker mode | `PATCH /api/findings/{id}/review` → `confirmed`, scanner severity unchanged |
@@ -683,7 +683,7 @@ container registry:
 
 | File | What it does |
 | --- | --- |
-| `.github/workflows/ci.yml` | Runs the 441 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
+| `.github/workflows/ci.yml` | Runs the 442 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
 | `.github/workflows/publish.yml` | Builds `sentinelai-api` and `sentinelai-app` on `main`/tags and pushes `ghcr.io/<owner>/sentinelai-api:latest` and `:sha` to the GitHub Container Registry |
 | `compose.ghcr.yaml` | Overlay that runs the published images instead of building locally |
 
@@ -1369,7 +1369,7 @@ Full evidence, including the real scan ids and timings, is in
 
 | Area | Method | Result |
 | --- | --- | --- |
-| Backend unit + integration tests | `pytest` | **PASS** - 441 tests |
+| Backend unit + integration tests | `pytest` | **PASS** - 442 tests |
 | Frontend type-check | `tsc --noEmit` | **PASS** |
 | Frontend production build | `vite build` | **PASS** - 675 modules |
 | API startup | uvicorn on `127.0.0.1:8000` | **PASS** |
@@ -1401,7 +1401,7 @@ Full evidence, including the real scan ids and timings, is in
 | Compose stack | `docker compose up -d --build`, `docker compose ps` | **PASS** — four services, all `healthy` |
 | Compose stop/start cycle | `stop-lab.ps1`, then `start-lab.ps1 -Mode docker -NoBuild` | **PASS** — four healthy again; scan `e2084…` and its 23 findings persisted |
 | Containerised health | `GET http://127.0.0.1:8080/api/health` via nginx | **PASS** — `status=ok`, `zap=true`, `ai=true`, `db=true` |
-| Containerised `passive` scan | real ZAP + Juice Shop inside `sentinelai-labnet` | **PASS** — scan `e2084a2e26f24b5e968a63a48e441c96`, `completed`, 208 s, 23 findings (17 medium, 3 low, 3 info) |
+| Containerised `passive` scan | real ZAP + Juice Shop inside `sentinelai-labnet` | **PASS** — scan `e2084a2e26f24b5e968a63a48e442c96`, `completed`, 208 s, 23 findings (17 medium, 3 low, 3 info) |
 | Containerised AI triage | `qwen2.5:1.5b-instruct` via `host.docker.internal` | **PASS** — `completed`, 6/6 capped findings |
 | Containerised reports | HTML + PDF via nginx proxy | **PASS** — 70,427 B HTML, 38,117 B PDF, `%PDF-` |
 | Real custom-target scan (own lab) | `POST /api/scans` custom `http://juice-shop:3000/rest`, temporary `ALLOW_PRIVATE_TARGETS=true` | **PASS** — scan `854f09f9…`, `completed`, 5 findings confined to `/rest`, AI 5/5, HTML 35,985 B, PDF 24,174 B |
@@ -1419,7 +1419,7 @@ Full evidence, including the real scan ids and timings, is in
 The earlier `checks_only` scan used `python -m http.server 3000` as a **stand-in origin** on the approved
 host and port, not Juice Shop. The passive scan above used the real OWASP Juice Shop 20.3.0 release and a
 real ZAP 2.17.0 daemon. The containerised run repeated it with Juice Shop and ZAP inside `sentinelai-labnet`
-(scan `e2084a2e26f24b5e968a63a48e441c96`).
+(scan `e2084a2e26f24b5e968a63a48e442c96`).
 
 ### Issues found and fixed during live verification
 
