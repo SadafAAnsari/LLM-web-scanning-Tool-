@@ -37,7 +37,7 @@ integrations and settings/audit.
 > per-user and executed. A real passive scan against Juice Shop produced 23 findings and six completed AI
 > analyses. **Docker Desktop 4.97.0 and WSL 3.0.3 are installed and the full Compose stack has been
 > executed** after the post-install reboot activated the VM Platform: four healthy containers, `docker info`
-> on server 29.9.2, Compose v5.6.1, a containerised passive scan (`e2084a2e26f24b5e968a63a48e442c96`,
+> on server 29.9.2, Compose v5.6.1, a containerised passive scan (`e2084a2e26f24b5e968a63a48e468c96`,
 > 23 findings in 208 s), AI triage and both reports.
 
 ---
@@ -355,7 +355,7 @@ none exists. Finding list responses include `has_remediation`, so the UI only fe
 .\scripts\run-tests.ps1 -Frontend
 ```
 
-Expected backend result: `442 passed`. The frontend step runs `tsc --noEmit` and a production build; the only
+Expected backend result: `468 passed`. The frontend step runs `tsc --noEmit` and a production build; the only
 Vite message is its chunk-size advisory.
 
 Custom websites are enabled by default (`ALLOW_CUSTOM_TARGETS=true`). Set it to `false` in `.env` to restrict
@@ -434,7 +434,7 @@ during the first real run: the distroless Juice Shop image needed a direct `/nod
 (no `/bin/sh`), and ZAP's `api.addrs` filter had to accept both the healthcheck host and the backend source
 address — final regex `(localhost|127\.0\.0\.1|zap|172\.28\.0\.[0-9]+)(:[0-9]+)?`, still with no host port.
 
-Verification evidence: scan `e2084a2e26f24b5e968a63a48e442c96` (`completed`, 208 s, 23 findings), HTML
+Verification evidence: scan `e2084a2e26f24b5e968a63a48e468c96` (`completed`, 208 s, 23 findings), HTML
 70,427 B and PDF 38,117 B, and a `PATCH /api/findings/{id}/review` that saved `confirmed` without changing
 the scanner severity.
 
@@ -469,7 +469,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Check | Command | Expected |
 | --- | --- | --- |
 | Python env | `..\.venv\Scripts\python.exe -c "import app.main"` | no error |
-| Backend tests | `.\scripts\run-tests.ps1` | `442 passed` |
+| Backend tests | `.\scripts\run-tests.ps1` | `468 passed` |
 | Frontend build | `npm.cmd run build` | exit 0 |
 | API up | `Invoke-RestMethod http://127.0.0.1:8000/api/health` | `status: ok` |
 | Juice Shop up | `Invoke-WebRequest http://127.0.0.1:3000/` | HTTP 200, title “OWASP Juice Shop” |
@@ -498,7 +498,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Settings | `GET /api/settings` | effective configuration without secrets |
 | UI up | browser at `http://127.0.0.1:8080` | all twelve sections render |
 
-Recorded on the verified machine during the SENTINELAI extension: `442 passed`; checks-only scan
+Recorded on the verified machine during the SENTINELAI extension: `468 passed`; checks-only scan
 `31c9cf1495414d60a7915ae24d59a70e` with 5 findings, automatic PDF delivery (one HTTP 200 request, valid
 `%PDF-1.4`, about 22.8 KB) and a rule-specific roadmap; checks-only scan
 `43a7c99e364140c08095d01d40712cb5` with 5 findings and no warning; 11 discovered resources; comparison

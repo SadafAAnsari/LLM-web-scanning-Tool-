@@ -16,7 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Backend tests for the posture score, serialisers, audit trail, availability probes,
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
-  retrieval, the ZAP client, HTML/PDF report rendering and PDF escaping (186 → 442 tests)
+  retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering and PDF
+  escaping (186 → 468 tests)
 
 ### Fixed
 
