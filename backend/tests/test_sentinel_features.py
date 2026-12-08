@@ -10,7 +10,7 @@ from app.ai.retrieval import KnowledgeBase
 from app.config import PROJECT_ROOT
 from app.constants import ScanStatus
 from app.main import create_app
-from app.models import Finding, Scan
+from app.models import AuditLog, Finding, Scan
 from app.models.base import utcnow
 from app.scanner.scope_guard import ApprovedTarget
 from app.services.monitoring import MonitoringService, build_comparison
@@ -180,6 +180,13 @@ def test_remediation_never_persists_or_echoes_the_source_snippet(tmp_path):
                     "after": row.after_code,
                 }
             )
+
+        # The audit entry is committed with the request, not dropped behind a
+        # second connection that would wait on the request's write lock.
+        with app.state.db.session() as session:
+            audit = session.query(AuditLog).filter_by(event="remediation.generated").one()
+            assert audit.detail["finding_id"] == finding_id
+            assert audit.detail["status"] == "completed"
 
 
 def test_remediation_requires_a_finding(tmp_path):

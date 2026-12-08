@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from app.database import Database
 from app.models import AuditLog
-from app.services.audit import SECRET_KEYS, _scrub, record_audit
+from app.services.audit import SECRET_KEYS, _scrub, record_audit, record_audit_in_session
 
 
 def test_secret_keys_are_redacted_at_the_top_level() -> None:
@@ -70,6 +70,28 @@ def test_record_audit_persists_a_scrubbed_row(tmp_path) -> None:
         assert row.detail["authorization"] == "[redacted]"
         assert row.detail["depth"] == "deep"
         assert row.scan_id == "b" * 32
+
+
+def test_record_audit_in_session_shares_the_callers_transaction(tmp_path) -> None:
+    database = Database(f"sqlite:///{(tmp_path / 'audit.db').as_posix()}")
+    database.create_all()
+
+    with database.session() as session:
+        record_audit_in_session(
+            session,
+            "remediation.generated",
+            target="/",
+            scan_id="c" * 32,
+            detail={"token": "secret", "status": "completed"},
+        )
+
+    # The row is committed by the caller's transaction, not a second connection.
+    with database.session() as session:
+        row = session.query(AuditLog).one()
+        assert row.event == "remediation.generated"
+        assert row.detail["token"] == "[redacted]"
+        assert row.detail["status"] == "completed"
+        assert row.scan_id == "c" * 32
 
 
 def test_record_audit_truncates_the_event_name(tmp_path) -> None:
