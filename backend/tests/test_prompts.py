@@ -9,7 +9,6 @@ explicit marker.
 from __future__ import annotations
 
 import pytest
-
 from app.ai.prompts import (
     PROMPT_VERSION,
     build_analysis_prompts,

@@ -11,7 +11,6 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
-
 from app.main import create_app
 from app.scanner.scope_guard import ScopeViolation
 from app.schemas.monitoring import MonitorCreate

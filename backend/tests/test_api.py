@@ -4,11 +4,11 @@ import socket
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import create_app
 from app.models import Finding, Scan
 from app.models.base import utcnow
+from fastapi.testclient import TestClient
+
 from tests.conftest import make_settings, wait_for_scan
 
 PUBLIC_ADDRESS = "93.184.216.34"

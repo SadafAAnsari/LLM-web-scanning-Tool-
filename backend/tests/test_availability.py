@@ -7,7 +7,6 @@ must explain *why* a service is unavailable.
 from __future__ import annotations
 
 import requests
-
 from app.ai.llm_client import ProviderStatus
 from app.services import availability
 

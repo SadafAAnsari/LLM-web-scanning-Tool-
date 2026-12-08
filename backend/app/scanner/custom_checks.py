@@ -11,9 +11,9 @@ never as "XSS confirmed" - complex vulnerability classes are left to ZAP.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-import time
 from urllib.parse import urlparse
 
 import requests

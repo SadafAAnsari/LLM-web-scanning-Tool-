@@ -11,7 +11,6 @@ from __future__ import annotations
 import uuid
 
 import pytest
-
 from app.ai.analyzer import AnalysisOutcome, RemediationOutcome
 from app.constants import AiStatus
 from app.models import AiAnalysis, Finding, RemediationAdvice, Scan

@@ -3,13 +3,13 @@ from __future__ import annotations
 import json
 
 import pytest
-from pydantic import ValidationError
-
 from app.ai.analyzer import AnalysisService, extract_json_object, reference_is_allowed
 from app.ai.prompts import PROMPT_VERSION, build_analysis_prompts
 from app.ai.retrieval import KnowledgeBase, sanitize_reference_text
 from app.constants import AiStatus
 from app.schemas.finding import AiAnalysisOutput
+from pydantic import ValidationError
+
 from tests.conftest import VALID_AI_JSON, FakeProvider, make_settings
 
 FINDING = {

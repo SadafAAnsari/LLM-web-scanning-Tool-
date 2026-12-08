@@ -10,7 +10,6 @@ from __future__ import annotations
 import uuid
 
 import pytest
-
 from app.constants import ScanStatus
 from app.models import Scan
 from app.models.base import utcnow

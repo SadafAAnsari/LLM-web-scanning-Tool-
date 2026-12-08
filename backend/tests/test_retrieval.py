@@ -10,12 +10,11 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from app.ai.retrieval import (
     KnowledgeBase,
     KnowledgeBaseError,
-    RetrievedDoc,
     KnowledgeDoc,
+    RetrievedDoc,
     load_knowledge_base,
     sanitize_reference_text,
     tokenize,

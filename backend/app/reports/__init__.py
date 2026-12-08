@@ -1,5 +1,5 @@
 from .context import LIMITATIONS, METHODOLOGY_TEXT, build_report_context
-from .html_report import report_paths, render_html_report, write_html_report
+from .html_report import render_html_report, report_paths, write_html_report
 from .pdf_report import build_pdf_report
 
 __all__ = [

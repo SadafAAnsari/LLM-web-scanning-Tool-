@@ -5,8 +5,6 @@ import uuid
 from datetime import timedelta
 from types import SimpleNamespace
 
-from fastapi.testclient import TestClient
-
 from app.ai.analyzer import AnalysisService
 from app.ai.retrieval import KnowledgeBase
 from app.config import PROJECT_ROOT
@@ -17,6 +15,8 @@ from app.models.base import utcnow
 from app.scanner.scope_guard import ApprovedTarget
 from app.services.monitoring import MonitoringService, build_comparison
 from app.services.resolution_guides import build_resolution_guide
+from fastapi.testclient import TestClient
+
 from tests.conftest import make_settings
 
 VALID_REMEDIATION = {

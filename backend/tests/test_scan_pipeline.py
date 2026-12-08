@@ -13,15 +13,15 @@ import time
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.config import Settings
 from app.main import create_app
 from app.models import AiAnalysis, Finding, Scan
 from app.scanner.custom_checks import CheckFinding
 from app.scanner.zap_engine import ZapScanResult, ZapUnavailableError
 from app.services.scan_service import ScanConflictError
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
 from tests.conftest import FakeProvider, make_settings, wait_for_scan
 
 

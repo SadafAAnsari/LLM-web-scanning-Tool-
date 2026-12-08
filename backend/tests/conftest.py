@@ -10,12 +10,11 @@ import time
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.ai.llm_client import ProviderStatus
 from app.ai.retrieval import KnowledgeBase
 from app.config import PROJECT_ROOT, Settings
 from app.main import create_app
+from fastapi.testclient import TestClient
 
 JUICE_SHOP_TARGET = PROJECT_ROOT / "config" / "approved_targets.json"
 KNOWLEDGE_BASE = PROJECT_ROOT / "knowledge_base" / "security_guidance.json"

@@ -7,8 +7,6 @@ defence for model output, so their constraints are part of the contract.
 from __future__ import annotations
 
 import pytest
-from pydantic import ValidationError
-
 from app.schemas.finding import (
     AiAnalysisOutput,
     BulkAnalysisRequest,
@@ -18,7 +16,7 @@ from app.schemas.finding import (
 )
 from app.schemas.monitoring import MonitorCreate
 from app.schemas.scan import ScanCreate
-
+from pydantic import ValidationError
 
 # --- ScanCreate ------------------------------------------------------------
 

@@ -11,9 +11,9 @@ from types import SimpleNamespace
 
 from app.models import Scan
 from app.services.serializers import (
+    scan_to_out,
     severity_counts,
     severity_counts_from_summary,
-    scan_to_out,
 )
 
 

@@ -3,11 +3,10 @@ from __future__ import annotations
 import uuid
 
 import pytest
-from sqlalchemy import func, select, text
-from sqlalchemy.exc import IntegrityError
-
 from app.models import AiAnalysis, Finding, Scan
 from app.models.base import utcnow
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
 
 
 def make_scan(**overrides) -> Scan:

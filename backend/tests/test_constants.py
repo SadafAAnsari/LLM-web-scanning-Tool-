@@ -7,15 +7,14 @@ changes the whole product at once.
 from __future__ import annotations
 
 import pytest
-
 from app.constants import (
+    SEVERITY_ORDER,
     AiStatus,
     EvidenceSupport,
     HumanStatus,
     ScanMode,
     ScanStatus,
     Severity,
-    SEVERITY_ORDER,
     normalize_cwe_id,
     normalize_severity,
 )

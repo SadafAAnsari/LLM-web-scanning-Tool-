@@ -29,7 +29,6 @@ from ..database import Database
 from ..models import DiscoveredResource, Finding, Scan
 from ..models.base import utcnow
 from ..scanner.custom_checks import TargetUnreachableError, run_custom_checks
-from ..scanner.recon import ReconResult, run_recon
 from ..scanner.normalizer import (
     UnifiedFinding,
     deduplicate,
@@ -37,13 +36,14 @@ from ..scanner.normalizer import (
     normalize_zap_alert,
     summarise,
 )
+from ..scanner.recon import ReconResult, run_recon
 from ..scanner.scope_guard import (
     ApprovedTarget,
     ScopeViolation,
-    path_in_scope,
     build_custom_target,
     build_targets,
     get_target,
+    path_in_scope,
     validate_scan_url,
 )
 from ..scanner.zap_engine import ScanCancelled, ZapClient, ZapError, ZapUnavailableError

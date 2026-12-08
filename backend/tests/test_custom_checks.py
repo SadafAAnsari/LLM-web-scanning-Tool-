@@ -3,7 +3,6 @@ from __future__ import annotations
 import socket
 
 import pytest
-
 from app.config import Settings
 from app.constants import Severity
 from app.scanner.custom_checks import (

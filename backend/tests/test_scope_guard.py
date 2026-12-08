@@ -3,14 +3,13 @@ from __future__ import annotations
 import socket
 
 import pytest
-
 from app.config import PROJECT_ROOT
 from app.scanner.scope_guard import (
     ApprovedTarget,
     ScopeViolation,
-    assess_ip,
     assert_public_addresses,
     assert_resolved_addresses,
+    assess_ip,
     build_custom_target,
     build_targets,
     get_target,

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import pytest
 import requests
-
 from app.scanner.zap_engine import (
     MAX_ALERTS,
     ScanCancelled,

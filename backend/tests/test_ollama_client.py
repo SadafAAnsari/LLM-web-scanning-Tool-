@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 import requests
-
 from app.ai.llm_client import LLMError, LLMUnavailableError, NullProvider, OllamaProvider
+
 from tests.conftest import make_settings
 
 

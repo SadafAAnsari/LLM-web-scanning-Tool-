@@ -5,8 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import MonitoredTarget, Scan
-from ..schemas.monitoring import MonitorCreate, MonitorList, MonitorOut, MonitorUpdate
 from ..scanner.scope_guard import ScopeViolation
+from ..schemas.monitoring import MonitorCreate, MonitorList, MonitorOut, MonitorUpdate
 from .deps import get_db
 
 router = APIRouter(prefix="/api/monitoring", tags=["monitoring"])
