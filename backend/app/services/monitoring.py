@@ -155,7 +155,6 @@ class MonitoringService:
             )
             session.add(schedule)
             session.flush()
-            result = schedule
             result_id = schedule.id
         record_audit(
             self.database,
