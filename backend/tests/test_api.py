@@ -261,7 +261,13 @@ def test_custom_scan_accepts_public_ip_literal(client, monkeypatch):
         },
     )
     assert response.status_code == 201, response.text
-    assert response.json()["target_url"] == f"https://{PUBLIC_ADDRESS}/"
+    payload = response.json()
+    assert payload["target_url"] == f"https://{PUBLIC_ADDRESS}/"
+
+    # Let the background scan finish while the fake checks are still in place,
+    # so no real network call is attempted after the monkeypatch is undone.
+    final = wait_for_scan(client, payload["id"])
+    assert final["status"] == "completed", final
 
 
 def test_custom_scan_rejects_private_ip_without_opt_in(client):
@@ -298,6 +304,9 @@ def test_custom_scan_accepts_private_target_with_opt_in(tmp_path, monkeypatch):
             assert response.status_code == 201, response.text
             payload = response.json()
             assert payload["target_url"] == "http://192.168.1.10:8080/"
+            # Wait for the scan to finish before the fake checks are removed.
+            final = wait_for_scan(client, payload["id"])
+            assert final["status"] == "completed", final
             with application.state.db.session() as session:
                 scan = session.get(Scan, payload["id"])
                 assert scan.scanner_config["allow_private_targets"] is True
