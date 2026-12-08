@@ -44,6 +44,7 @@ If a change needs a new external call, add a fake at the boundary (see
 | `test_custom_checks.py` | Deterministic header, cookie, TLS and disclosure checks |
 | `test_normalizer.py` | ZAP/Python alert normalisation and de-duplication |
 | `test_recon.py` | Bounded attack-surface discovery |
+| `test_recon_helpers.py` | URL classification, sensitivity, robots/sitemap and OpenAPI parsing |
 | `test_zap_engine.py` | ZAP client errors, pagination and cancellation |
 | `test_scan_pipeline.py` | End-to-end scan orchestration with fakes |
 | `test_scan_service.py` | Scan validation gates, cancellation and alert filtering |

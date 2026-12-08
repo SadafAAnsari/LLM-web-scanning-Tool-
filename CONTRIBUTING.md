@@ -39,7 +39,7 @@ npm run build
 ## Running the checks
 
 ```powershell
-# Backend — 468 tests, no network access
+# Backend — 506 tests, no network access
 .\.venv\Scripts\python.exe -m pytest backend\tests -o addopts="" -q
 
 # Backend lint (pyflakes, import order, pycodestyle)
