@@ -14,6 +14,9 @@
 .PARAMETER SkipCompose
     Skip `docker compose config` validation.
 
+.PARAMETER SkipLint
+    Skip the backend ruff check.
+
 .EXAMPLE
     .\scripts\verify.ps1
     .\scripts\verify.ps1 -SkipCompose
@@ -21,18 +24,34 @@
 [CmdletBinding()]
 param(
     [switch]$SkipFrontend,
-    [switch]$SkipCompose
+    [switch]$SkipCompose,
+    [switch]$SkipLint
 )
 
 $ErrorActionPreference = 'Stop'
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
+$Python = Join-Path $ProjectRoot '.venv\Scripts\python.exe'
 $failures = @()
 
 function Write-Step {
     param([string]$Message)
     Write-Host ''
     Write-Host "=== $Message ===" -ForegroundColor Cyan
+}
+
+# ---------------------------------------------------------------------------
+# Backend lint
+# ---------------------------------------------------------------------------
+if (-not $SkipLint) {
+    Write-Step 'Lint'
+    try {
+        & $Python -m ruff check (Join-Path $ProjectRoot 'backend')
+        if ($LASTEXITCODE -ne 0) { $failures += "lint (exit $LASTEXITCODE)" }
+    }
+    catch {
+        $failures += "lint: $($_.Exception.Message)"
+    }
 }
 
 # ---------------------------------------------------------------------------

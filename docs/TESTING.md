@@ -20,6 +20,10 @@ how to add a test that fits the existing patterns.
 not duplicated here so this page cannot go stale. CI runs the same command on
 every push and pull request.
 
+To run lint, tests, the frontend build and Compose validation in one step, use
+`scripts/verify.ps1`. Pass `-SkipFrontend`, `-SkipCompose` or `-SkipLint` to skip a
+stage; the script exits non-zero if any selected stage fails.
+
 ## The no-network rule
 
 The suite never contacts a real host. Every DNS lookup, HTTP request, ZAP call and
