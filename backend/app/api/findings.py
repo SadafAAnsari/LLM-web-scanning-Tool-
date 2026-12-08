@@ -11,7 +11,7 @@ from ..schemas.finding import AnalysisOut, FindingDetail, FindingList, ReviewUpd
 from ..schemas.remediation import RemediationAdviceOut, RemediationRequest
 from ..schemas.resolution import ResolutionGuide
 from ..services.analysis_store import finding_to_ai_payload, persist_analysis
-from ..services.audit import record_audit
+from ..services.audit import record_audit_in_session
 from ..services.remediation_store import advice_to_out, generate_advice, get_advice
 from ..services.resolution_guides import build_resolution_guide
 from ..services.serializers import analysis_to_out, finding_to_detail, finding_to_out
@@ -203,8 +203,8 @@ def request_remediation(
 
     service = request.app.state.analysis
     advice = generate_advice(session, finding, service, payload)
-    record_audit(
-        request.app.state.db,
+    record_audit_in_session(
+        session,
         "remediation.generated",
         target=finding.endpoint,
         scan_id=finding.scan_id,
