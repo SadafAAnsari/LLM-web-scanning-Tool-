@@ -16,6 +16,8 @@ from app.models import DiscoveredResource, Finding, Scan
 from app.models.base import utcnow
 from app.services.audit import record_audit
 
+from tests.conftest import wait_for_scan
+
 
 def _scan(app, *, status="completed", created_at=None, summary=None, target_id="juice-shop", label="Juice Shop") -> Scan:
     scan = Scan(
@@ -441,3 +443,20 @@ def test_pdf_report_is_a_pdf_attachment(client, app) -> None:
 def test_reports_return_404_for_an_unknown_scan(client) -> None:
     assert client.get("/api/scans/missing/report/html").status_code == 404
     assert client.get("/api/scans/missing/report/pdf").status_code == 404
+
+
+# --- audit written by the request transaction ------------------------------
+
+def test_creating_a_scan_records_a_committed_audit_entry(client, monkeypatch) -> None:
+    monkeypatch.setattr("app.services.scan_service.run_custom_checks", lambda *args, **kwargs: [])
+
+    response = client.post("/api/scans", json={"target_id": "juice-shop", "mode": "checks_only"})
+    assert response.status_code == 201, response.text
+    scan_id = response.json()["id"]
+    final = wait_for_scan(client, scan_id)
+    assert final["status"] == "completed", final
+
+    audit = client.get("/api/audit", params={"event": "scan.created"}).json()
+    assert audit["total"] == 1
+    assert audit["items"][0]["scan_id"] == scan_id
+    assert audit["items"][0]["detail"]["mode"] == "checks_only"
