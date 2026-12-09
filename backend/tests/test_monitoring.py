@@ -7,11 +7,13 @@ scan requires.
 
 from __future__ import annotations
 
+import socket
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 from app.main import create_app
+from app.models.base import utcnow
 from app.scanner.scope_guard import ScopeViolation
 from app.schemas.monitoring import MonitorCreate
 from app.services.monitoring import (
@@ -206,6 +208,23 @@ def test_create_ignores_a_target_url_supplied_for_a_bundled_target(app) -> None:
     assert schedule.target_url == "http://localhost:3000"
 
 
+def test_a_custom_schedule_stores_the_normalised_origin(app, monkeypatch) -> None:
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda host, port: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))],
+    )
+    payload = MonitorCreate(
+        label="custom",
+        target_id="custom",
+        target_url="a.example.com",
+        frequency="weekly",
+        authorization_confirmed=True,
+    )
+    schedule = _monitoring(app).create(payload)
+    assert schedule.target_url == "https://a.example.com/"
+
+
 def test_a_revoked_schedule_cannot_be_resumed(app) -> None:
     service = _monitoring(app)
     schedule = service.create(
@@ -247,6 +266,53 @@ def test_pausing_a_schedule_clears_the_next_run(app) -> None:
     )
     paused = service.set_status(schedule.id, "paused")
     assert paused.next_run_at is None
+
+
+def test_changing_frequency_recomputes_the_next_run(app) -> None:
+    service = _monitoring(app)
+    schedule = service.create(
+        MonitorCreate(
+            label="nightly",
+            target_id="juice-shop",
+            frequency="daily",
+            authorization_confirmed=True,
+        )
+    )
+    updated = service.update_frequency(schedule.id, label=None, frequency="weekly")
+    assert updated.frequency == "weekly"
+    assert updated.next_run_at is not None
+    assert updated.next_run_at > utcnow() + timedelta(days=6)
+
+
+def test_editing_a_paused_schedule_keeps_it_without_a_next_run(app) -> None:
+    service = _monitoring(app)
+    schedule = service.create(
+        MonitorCreate(
+            label="nightly",
+            target_id="juice-shop",
+            frequency="daily",
+            authorization_confirmed=True,
+        )
+    )
+    service.set_status(schedule.id, "paused")
+    updated = service.update_frequency(schedule.id, label="renamed", frequency="weekly")
+    assert updated.label == "renamed"
+    assert updated.next_run_at is None
+
+
+def test_run_now_requires_an_active_schedule(app) -> None:
+    service = _monitoring(app)
+    schedule = service.create(
+        MonitorCreate(
+            label="nightly",
+            target_id="juice-shop",
+            frequency="daily",
+            authorization_confirmed=True,
+        )
+    )
+    service.set_status(schedule.id, "paused")
+    with pytest.raises(ValueError):
+        service.run_now(schedule.id)
 
 
 def test_the_schedule_limit_is_enforced(app) -> None:
