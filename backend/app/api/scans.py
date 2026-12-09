@@ -15,7 +15,7 @@ from ..schemas.finding import BulkAnalysisRequest, FindingList
 from ..schemas.monitoring import ScanComparisonOut
 from ..schemas.scan import ScanCreate, ScanList, ScanOut
 from ..services.analysis_store import finding_to_ai_payload, persist_analysis
-from ..services.audit import record_audit
+from ..services.audit import record_audit_in_session
 from ..services.monitoring import build_comparison
 from ..services.scan_service import ScanConflictError
 from ..services.serializers import finding_to_out, scan_to_out
@@ -47,8 +47,8 @@ def create_scan(payload: ScanCreate, request: Request, session: Session = Depend
         raise HTTPException(status_code=400, detail=exc.message) from exc
     except ScanConflictError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    record_audit(
-        request.app.state.db,
+    record_audit_in_session(
+        session,
         "scan.created",
         target=scan.target_url_display,
         scan_id=scan.id,
