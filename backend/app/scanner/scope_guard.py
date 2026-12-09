@@ -37,6 +37,8 @@ METADATA_IPS = {
     "169.254.170.2",    # AWS ECS task metadata
     "100.100.100.200",  # Alibaba Cloud metadata
     "192.0.0.192",      # Oracle Cloud metadata
+    "fd00:ec2::254",    # AWS instance metadata over IPv6
+    "fd20:ce::254",     # Google Cloud metadata over IPv6
 }
 
 BLOCKED_NETWORKS = [
@@ -202,6 +204,13 @@ def assess_ip(address: str) -> str:
         ip = ipaddress.ip_address(address)
     except ValueError as exc:
         raise ScopeViolation(f"Invalid IP address: {address}", code="invalid_ip") from exc
+
+    # An IPv4-mapped IPv6 address (::ffff:a.b.c.d) must be judged by the IPv4
+    # address it wraps. Otherwise the metadata/private checks below are
+    # bypassed: ::ffff:169.254.169.254 looks like an ordinary link-local IPv6
+    # address and would be allowed when ALLOW_PRIVATE_TARGETS is on.
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
 
     if str(ip) in METADATA_IPS:
         return "metadata"
