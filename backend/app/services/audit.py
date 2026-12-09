@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..database import Database
 from ..models import AuditLog
+from .redaction import redact_text
 
 SECRET_KEYS = {
     "authorization",
@@ -25,22 +26,41 @@ SECRET_KEYS = {
     "api_key",
     "apikey",
     "bearer",
+    "key",
+    "secrets",
+    "session",
+    "sid",
+    "signature",
+    "credentials",
 }
+
+# A key is also treated as secret when it ends with one of these, so that
+# vendor-prefixed names such as ``X-Api-Key`` or ``X-CSRF-Token`` are covered
+# without listing every header spelling.
+SECRET_KEY_SUFFIXES = ("-token", "-key", "-secret", "-password", "-signature", "-credential")
+
+
+def _is_secret_key(key: object) -> bool:
+    name = str(key).strip().lower().replace("_", "-")
+    return name in SECRET_KEYS or name.endswith(SECRET_KEY_SUFFIXES)
 
 
 def _scrub(value):
     if isinstance(value, dict):
         cleaned = {}
         for key, item in value.items():
-            if str(key).lower() in SECRET_KEYS:
+            if _is_secret_key(key):
                 cleaned[key] = "[redacted]"
             else:
                 cleaned[key] = _scrub(item)
         return cleaned
     if isinstance(value, list):
         return [_scrub(item) for item in value]
-    if isinstance(value, str) and len(value) > 1000:
-        return value[:1000] + "…"
+    if isinstance(value, str):
+        # Strip bearer tokens, JWTs and key=value secrets before storing the
+        # value, then keep the historical 1000-character cap.
+        scrubbed = redact_text(value[:1000], max_chars=1000)
+        return scrubbed + "…" if len(value) > 1000 else scrubbed
     return value
 
 
@@ -56,7 +76,7 @@ def _build_entry(
         id=uuid.uuid4().hex,
         event=event[:80],
         actor=(actor or "operator")[:120],
-        target=(target or None) and str(target)[:1000],
+        target=_scrub(str(target)) if target else None,
         scan_id=(scan_id or None) and str(scan_id)[:32],
         detail=_scrub(detail or {}),
     )
