@@ -413,6 +413,13 @@ def test_scan_findings_rejects_an_unknown_sort(client, app) -> None:
     assert client.get(f"/api/scans/{scan.id}/findings", params={"sort": "random"}).status_code == 422
 
 
+def test_finding_filters_reject_unknown_verification_and_ai_status(client, app) -> None:
+    scan = _scan(app)
+    for url in ("/api/findings", f"/api/scans/{scan.id}/findings"):
+        assert client.get(url, params={"verification": "maybe"}).status_code == 422
+        assert client.get(url, params={"ai_status": "maybe"}).status_code == 422
+
+
 # --- reports over HTTP -----------------------------------------------------
 
 def test_html_report_is_inline_by_default_and_attaches_on_request(client, app) -> None:
