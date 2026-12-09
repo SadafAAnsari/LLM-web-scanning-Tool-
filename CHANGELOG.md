@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
   retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering, PDF
-  escaping and database bootstrap (186 → 519 tests)
+  escaping and database bootstrap (186 → 522 tests)
 
 ### Fixed
 
@@ -25,6 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   the request transaction instead of a second connection that waited on the request's write lock
 - The schema-version timestamp is written from Python, so `create_all` no longer depends on SQLite's
   `datetime('now')` and works unchanged against PostgreSQL
+- Scope checks classify IPv4-mapped IPv6 addresses by the IPv4 address they wrap, and recognise the
+  AWS and Google Cloud IPv6 metadata endpoints, so private-target mode cannot be used to reach them
 
 ## [0.2.0] — 2026-12-02
 
