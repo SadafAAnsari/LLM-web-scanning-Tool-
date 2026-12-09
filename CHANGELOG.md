@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
   retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering, PDF
-  escaping and database bootstrap (186 → 526 tests)
+  escaping, database bootstrap and application-level headers (186 → 540 tests)
 
 ### Fixed
 
@@ -31,6 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   JWT-like values in free text, and secrets embedded in the recorded target URL
 - Finding filters reject unknown verification and AI statuses with `422` instead of silently
   returning an empty list
+- Numeric scan, monitoring and AI settings are validated at startup, so a zero timeout or an
+  out-of-range temperature fails fast instead of producing a broken scan
+- Every API response now carries `X-Content-Type-Options: nosniff` and
+  `Referrer-Policy: no-referrer` for direct (non-nginx) access
 
 ## [0.2.0] — 2026-12-02
 

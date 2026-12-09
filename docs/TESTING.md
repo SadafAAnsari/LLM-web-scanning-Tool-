@@ -64,6 +64,7 @@ If a change needs a new external call, add a fake at the boundary (see
 | `test_pdf_report.py` | PDF generation, escaping and archive paths |
 | `test_api.py` | HTTP endpoints and their error contracts |
 | `test_api_endpoints.py` | Dashboard, audit, settings, resources, comparison, review and monitoring endpoints |
+| `test_app.py` | Root payload, defensive headers and CORS |
 | `test_sentinel_features.py` | Cross-cutting product features |
 
 ## Shared fixtures
