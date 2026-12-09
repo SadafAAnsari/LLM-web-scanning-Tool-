@@ -381,6 +381,10 @@ def test_monitoring_history_is_scoped_to_the_schedule_website(client, app, monke
     assert [item["id"] for item in second_history["items"]] == [second_scan.id]
 
 
+def test_monitoring_history_for_an_unknown_schedule_is_404(client) -> None:
+    assert client.get("/api/monitoring/missing/history").status_code == 404
+
+
 # --- scan listing and finding filters -------------------------------------
 
 def test_scan_list_paginates_and_filters_by_status(client, app) -> None:
