@@ -73,7 +73,8 @@ Both must pass before you open a pull request. CI runs the same commands.
 
 ## Reporting bugs
 
-Open an issue with the bug report template. For security issues, follow [SECURITY.md](SECURITY.md)
+Open an issue with the bug report template. For setup and usage questions, see
+[SUPPORT.md](SUPPORT.md). For security issues, follow [SECURITY.md](SECURITY.md)
 instead — do not open a public issue.
 
 ## Code style

@@ -247,6 +247,7 @@ llm-web-security-scanner/
 ├── knowledge_base/security_guidance.json
 ├── scripts/                 # PowerShell helpers (docker-up.sh for macOS/Linux)
 ├── docs/
+│   ├── README.md            # documentation index
 │   ├── INSTALLATION.md      # install and verification guide
 │   └── DELIVERY_REPORT.md   # final report, sections A-M
 ├── compose.yaml
