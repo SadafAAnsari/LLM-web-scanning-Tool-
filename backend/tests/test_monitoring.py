@@ -190,6 +190,20 @@ def test_create_stores_an_authorised_bundled_schedule(app) -> None:
     assert schedule.status == "active"
     assert schedule.authorization_confirmed is True
     assert schedule.next_run_at is not None
+    # The stored URL is the approved target's display URL, never free-form input.
+    assert schedule.target_url == "http://localhost:3000"
+
+
+def test_create_ignores_a_target_url_supplied_for_a_bundled_target(app) -> None:
+    payload = MonitorCreate(
+        label="nightly",
+        target_id="juice-shop",
+        target_url="http://evil.example.com",
+        frequency="daily",
+        authorization_confirmed=True,
+    )
+    schedule = _monitoring(app).create(payload)
+    assert schedule.target_url == "http://localhost:3000"
 
 
 def test_a_revoked_schedule_cannot_be_resumed(app) -> None:
