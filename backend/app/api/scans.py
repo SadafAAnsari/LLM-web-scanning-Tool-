@@ -6,7 +6,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..ai.analyzer import AnalysisService
-from ..constants import AiStatus, ScanStatus
+from ..constants import AiStatus, HumanStatus, ScanStatus
 from ..database import Database
 from ..models import AiAnalysis, DiscoveredResource, Finding, Scan
 from ..reports import build_pdf_report, build_report_context, write_html_report
@@ -180,9 +180,9 @@ def scan_findings(
     severity: list[str] | None = Query(default=None),
     category: str | None = Query(default=None, max_length=80),
     endpoint: str | None = Query(default=None, max_length=200),
-    verification: str | None = Query(default=None),
+    verification: HumanStatus | None = Query(default=None),
     source: str | None = Query(default=None, pattern="^(zap|python)$"),
-    ai_status: str | None = Query(default=None),
+    ai_status: AiStatus | None = Query(default=None),
     q: str | None = Query(default=None, max_length=200),
     sort: str = Query(default="severity", pattern="^(severity|created|title)$"),
     limit: int = Query(default=200, ge=1, le=500),
