@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 import pytest
+from app.database import SCHEMA_VERSION
 from app.models import AiAnalysis, Finding, Scan
 from app.models.base import utcnow
 from sqlalchemy import func, select, text
@@ -32,6 +34,34 @@ def test_schema_version_recorded(app):
     with app.state.db.session() as session:
         version = session.execute(text("SELECT MAX(version) FROM schema_version")).scalar()
     assert version >= 1
+
+
+def test_create_all_is_idempotent_and_keeps_one_version_row(app):
+    # create_all runs on every start; it must not add a row per boot.
+    app.state.db.create_all()
+    with app.state.db.session() as session:
+        rows = session.execute(text("SELECT version FROM schema_version")).all()
+    assert rows == [(SCHEMA_VERSION,)]
+
+
+def test_schema_version_timestamp_is_a_plain_iso_string(app):
+    # Storing the timestamp from Python keeps the statement portable to
+    # PostgreSQL, where SQLite's datetime('now') does not exist.
+    with app.state.db.session() as session:
+        applied_at = session.execute(text("SELECT applied_at FROM schema_version")).scalar_one()
+    assert datetime.fromisoformat(applied_at).year >= 2024
+
+
+def test_session_rolls_back_on_error(app):
+    scan_id = uuid.uuid4().hex
+    with pytest.raises(RuntimeError):
+        with app.state.db.session() as session:
+            session.add(make_scan(id=scan_id))
+            session.flush()
+            raise RuntimeError("boom")
+
+    with app.state.db.session() as session:
+        assert session.get(Scan, scan_id) is None
 
 
 def test_scan_and_findings_persist_across_sessions(app):
