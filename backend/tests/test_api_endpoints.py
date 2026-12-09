@@ -9,6 +9,7 @@ and no host is contacted.
 
 from __future__ import annotations
 
+import socket
 import uuid
 from datetime import timedelta
 
@@ -19,12 +20,12 @@ from app.services.audit import record_audit
 from tests.conftest import wait_for_scan
 
 
-def _scan(app, *, status="completed", created_at=None, summary=None, target_id="juice-shop", label="Juice Shop") -> Scan:
+def _scan(app, *, status="completed", created_at=None, summary=None, target_id="juice-shop", label="Juice Shop", target_url_display="http://localhost:3000") -> Scan:
     scan = Scan(
         id=uuid.uuid4().hex,
         target_id=target_id,
         target_label=label,
-        target_url_display="http://localhost:3000",
+        target_url_display=target_url_display,
         target_url_internal="http://127.0.0.1:3000",
         mode="checks_only",
         status=status,
@@ -353,6 +354,31 @@ def test_monitoring_history_lists_runs_for_the_target(client, app) -> None:
     assert payload["schedule_id"] == schedule["id"]
     assert payload["items"][0]["id"] == scan.id
     assert payload["items"][0]["findings_total"] == 2
+
+
+def test_monitoring_history_is_scoped_to_the_schedule_website(client, app, monkeypatch) -> None:
+    # Custom schedules all share target_id="custom", so the history filter must
+    # also match the normalised target URL.
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda host, port: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))],
+    )
+    first = _create_schedule(
+        client, target_id="custom", target_url="https://a.example.com", mode="checks_only"
+    )
+    second = _create_schedule(
+        client, target_id="custom", target_url="https://b.example.com", mode="checks_only"
+    )
+    assert first["target_url"] == "https://a.example.com/"
+
+    first_scan = _scan(app, target_id="custom", target_url_display="https://a.example.com/")
+    second_scan = _scan(app, target_id="custom", target_url_display="https://b.example.com/")
+
+    first_history = client.get(f"/api/monitoring/{first['id']}/history").json()
+    second_history = client.get(f"/api/monitoring/{second['id']}/history").json()
+    assert [item["id"] for item in first_history["items"]] == [first_scan.id]
+    assert [item["id"] for item in second_history["items"]] == [second_scan.id]
 
 
 # --- scan listing and finding filters -------------------------------------
