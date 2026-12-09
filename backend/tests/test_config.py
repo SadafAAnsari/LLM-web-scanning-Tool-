@@ -10,6 +10,7 @@ import json
 
 import pytest
 from app.config import PROJECT_ROOT, Settings
+from pydantic import ValidationError
 
 
 def _settings(**overrides) -> Settings:
@@ -28,6 +29,29 @@ def test_base_urls_lose_their_trailing_slash() -> None:
 
 def test_the_scan_budget_defaults_to_fifty_five_seconds() -> None:
     assert _settings().scan_max_duration_seconds == 55
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("request_timeout_seconds", 0),
+        ("max_response_bytes", 0),
+        ("scan_max_duration_seconds", 0),
+        ("scan_max_requests", -5),
+        ("scan_crawl_depth", 0),
+        ("scan_max_concurrency", 0),
+        ("monitoring_poll_seconds", 0),
+        ("ai_temperature", 3.0),
+        ("ai_max_retrieved_docs", -1),
+    ],
+)
+def test_invalid_numeric_limits_are_rejected(field: str, value: float) -> None:
+    with pytest.raises(ValidationError):
+        _settings(**{field: value})
+
+
+def test_zero_ai_retries_is_allowed() -> None:
+    assert _settings(ollama_max_retries=0).ollama_max_retries == 0
 
 
 def test_private_targets_are_disabled_by_default() -> None:
