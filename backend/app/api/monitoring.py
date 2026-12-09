@@ -134,9 +134,15 @@ def run_schedule(schedule_id: str, request: Request) -> dict:
 @router.get("/{schedule_id}/history", response_model=dict)
 def schedule_history(schedule_id: str, request: Request, session: Session = Depends(get_db)) -> dict:
     schedule = _get_or_404(request.app.state.monitoring, schedule_id)
+    # ``target_id`` alone is not enough: every custom website shares the
+    # "custom" id, so match the stored display URL as well. Otherwise one
+    # custom schedule would list scans of a different website.
+    conditions = [Scan.target_id == schedule.target_id]
+    if schedule.target_url:
+        conditions.append(Scan.target_url_display == schedule.target_url)
     scans = session.execute(
         select(Scan)
-        .where(Scan.target_id == schedule.target_id)
+        .where(*conditions)
         .order_by(Scan.created_at.desc())
         .limit(20)
     ).scalars().all()
