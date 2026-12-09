@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
   retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering and PDF
-  escaping (186 → 506 tests)
+  escaping (186 → 515 tests)
 
 ### Fixed
 
