@@ -35,6 +35,17 @@ def test_lists_are_scrubbed_element_by_element() -> None:
     assert cleaned[1]["note"] == "ok"
 
 
+def test_vendor_prefixed_secret_headers_are_redacted() -> None:
+    cleaned = _scrub({"X-Api-Key": "k", "X-CSRF-Token": "t", "X-Auth-Token": "a"})
+    assert all(value == "[redacted]" for value in cleaned.values())
+
+
+def test_tokens_inside_free_text_are_redacted() -> None:
+    cleaned = _scrub("Authorization: Bearer abcdefghijklmnop and token=secretvalue")
+    assert "abcdefghijklmnop" not in cleaned
+    assert "secretvalue" not in cleaned
+
+
 def test_long_strings_are_truncated() -> None:
     cleaned = _scrub("x" * 1200)
     assert len(cleaned) == 1001
@@ -70,6 +81,18 @@ def test_record_audit_persists_a_scrubbed_row(tmp_path) -> None:
         assert row.detail["authorization"] == "[redacted]"
         assert row.detail["depth"] == "deep"
         assert row.scan_id == "b" * 32
+
+
+def test_record_audit_scrubs_the_target_url(tmp_path) -> None:
+    database = Database(f"sqlite:///{(tmp_path / 'audit.db').as_posix()}")
+    database.create_all()
+
+    record_audit(database, "scan.started", target="http://app.test/?token=secretvalue&page=2")
+
+    with database.session() as session:
+        row = session.query(AuditLog).one()
+        assert "secretvalue" not in row.target
+        assert "page=2" in row.target
 
 
 def test_record_audit_in_session_shares_the_callers_transaction(tmp_path) -> None:
