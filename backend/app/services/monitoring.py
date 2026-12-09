@@ -145,7 +145,11 @@ class MonitoringService:
                 id=uuid.uuid4().hex,
                 label=payload.label.strip(),
                 target_id=payload.target_id,
-                target_url=payload.target_url or display,
+                # Store the validated display URL for every target kind. For a
+                # bundled target the request-supplied URL is ignored; for a
+                # custom target this is the normalised origin, which is what a
+                # scan records and what the history filter compares against.
+                target_url=display,
                 mode=payload.mode,
                 frequency=payload.frequency,
                 status="active",
