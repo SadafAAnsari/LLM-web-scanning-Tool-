@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
   retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering, PDF
-  escaping and database bootstrap (186 → 522 tests)
+  escaping and database bootstrap (186 → 526 tests)
 
 ### Fixed
 
@@ -27,6 +27,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `datetime('now')` and works unchanged against PostgreSQL
 - Scope checks classify IPv4-mapped IPv6 addresses by the IPv4 address they wrap, and recognise the
   AWS and Google Cloud IPv6 metadata endpoints, so private-target mode cannot be used to reach them
+- Audit entries redact vendor-prefixed secret keys (`X-Api-Key`, `X-CSRF-Token`), bearer tokens and
+  JWT-like values in free text, and secrets embedded in the recorded target URL
+- Finding filters reject unknown verification and AI statuses with `422` instead of silently
+  returning an empty list
 
 ## [0.2.0] — 2026-12-02
 
