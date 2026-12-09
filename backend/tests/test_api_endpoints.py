@@ -351,3 +351,93 @@ def test_monitoring_history_lists_runs_for_the_target(client, app) -> None:
     assert payload["schedule_id"] == schedule["id"]
     assert payload["items"][0]["id"] == scan.id
     assert payload["items"][0]["findings_total"] == 2
+
+
+# --- scan listing and finding filters -------------------------------------
+
+def test_scan_list_paginates_and_filters_by_status(client, app) -> None:
+    _scan(app, status="completed")
+    _scan(app, status="failed")
+
+    assert client.get("/api/scans").json()["total"] == 2
+    failed = client.get("/api/scans", params={"status": "failed"}).json()
+    assert failed["total"] == 1
+    assert failed["items"][0]["status"] == "failed"
+
+    page = client.get("/api/scans", params={"limit": 1, "offset": 0}).json()
+    assert len(page["items"]) == 1
+    assert page["total"] == 2
+
+
+def test_scan_list_rejects_an_out_of_range_limit(client) -> None:
+    assert client.get("/api/scans", params={"limit": 0}).status_code == 422
+    assert client.get("/api/scans", params={"limit": 500}).status_code == 422
+
+
+def test_scan_findings_filters_by_severity_source_and_search(client, app) -> None:
+    scan = _scan(app)
+    _finding(app, scan.id, severity="High", rank=1, title="Missing CSP")
+    _finding(app, scan.id, severity="Low", rank=3, title="Server header", rule="PY-INF-001")
+
+    high = client.get(f"/api/scans/{scan.id}/findings", params={"severity": "High"}).json()
+    assert high["total"] == 2
+    assert high["filtered_total"] == 1
+    assert high["items"][0]["severity"] == "High"
+
+    searched = client.get(f"/api/scans/{scan.id}/findings", params={"q": "server"}).json()
+    assert searched["filtered_total"] == 1
+    assert searched["items"][0]["rule_id"] == "PY-INF-001"
+
+
+def test_scan_findings_sorts_by_title(client, app) -> None:
+    scan = _scan(app)
+    _finding(app, scan.id, title="Zebra", rule="Z")
+    _finding(app, scan.id, title="Alpha", rule="A")
+
+    payload = client.get(f"/api/scans/{scan.id}/findings", params={"sort": "title"}).json()
+    assert [item["title"] for item in payload["items"]] == ["Alpha", "Zebra"]
+
+
+def test_scan_findings_pending_ai_filter(client, app) -> None:
+    scan = _scan(app)
+    _finding(app, scan.id)
+
+    pending = client.get(f"/api/scans/{scan.id}/findings", params={"ai_status": "pending"}).json()
+    assert pending["filtered_total"] == 1
+
+
+def test_scan_findings_rejects_an_unknown_sort(client, app) -> None:
+    scan = _scan(app)
+    assert client.get(f"/api/scans/{scan.id}/findings", params={"sort": "random"}).status_code == 422
+
+
+# --- reports over HTTP -----------------------------------------------------
+
+def test_html_report_is_inline_by_default_and_attaches_on_request(client, app) -> None:
+    scan = _scan(app)
+    _finding(app, scan.id)
+
+    inline = client.get(f"/api/scans/{scan.id}/report/html")
+    assert inline.status_code == 200
+    assert inline.headers["content-disposition"].startswith("inline")
+    assert inline.headers["x-content-type-options"] == "nosniff"
+    assert "Missing CSP" in inline.text
+
+    attachment = client.get(f"/api/scans/{scan.id}/report/html", params={"download": "true"})
+    assert attachment.headers["content-disposition"].startswith("attachment")
+
+
+def test_pdf_report_is_a_pdf_attachment(client, app) -> None:
+    scan = _scan(app)
+    _finding(app, scan.id)
+
+    response = client.get(f"/api/scans/{scan.id}/report/pdf")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"].startswith("attachment")
+    assert response.content.startswith(b"%PDF")
+
+
+def test_reports_return_404_for_an_unknown_scan(client) -> None:
+    assert client.get("/api/scans/missing/report/html").status_code == 404
+    assert client.get("/api/scans/missing/report/pdf").status_code == 404
