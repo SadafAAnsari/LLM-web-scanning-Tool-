@@ -19,6 +19,7 @@ from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from .models import Base
+from .models.base import utcnow
 
 SCHEMA_VERSION = 1
 
@@ -57,8 +58,11 @@ class Database:
             existing = connection.execute(text("SELECT MAX(version) FROM schema_version")).scalar()
             if existing is None:
                 connection.execute(
-                    text("INSERT INTO schema_version (version, applied_at) VALUES (:v, datetime('now'))"),
-                    {"v": SCHEMA_VERSION},
+                    text(
+                        "INSERT INTO schema_version (version, applied_at) "
+                        "VALUES (:v, :applied_at)"
+                    ),
+                    {"v": SCHEMA_VERSION, "applied_at": utcnow().isoformat(sep=" ")},
                 )
 
     @contextmanager
