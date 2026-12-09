@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
   retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering and PDF
-  escaping (186 → 515 tests)
+  escaping (186 → 516 tests)
 
 ### Fixed
 
@@ -33,7 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - CORS probe (`PY-COR-001`) that stays within the authorised scope
 - One-command Docker start for Windows (`scripts/start-lab.ps1`) and macOS/Linux
   (`scripts/docker-up.sh`), including `.env` bootstrapping and a `-Reset` switch
-- GitHub Actions CI (186 backend tests, `tsc --noEmit` + Vite build, Compose validation)
+- GitHub Actions CI (→backend tests, `tsc --noEmit` + Vite build, Compose validation)
 - Container publishing to the GitHub Container Registry with a `compose.ghcr.yaml` overlay
 
 ### Changed
