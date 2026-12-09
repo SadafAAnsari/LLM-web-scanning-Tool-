@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   resolution guides, configuration loading, domain constants, monitoring comparisons,
   scan orchestration, AI stores, prompt rendering, schema validation, knowledge-base
   retrieval, the ZAP client, the remaining HTTP endpoints, HTML/PDF report rendering, PDF
-  escaping, database bootstrap and application-level headers (186 → 540 tests)
+  escaping, database bootstrap and application-level headers (186 → 547 tests)
 
 ### Fixed
 
@@ -35,6 +35,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   out-of-range temperature fails fast instead of producing a broken scan
 - Every API response now carries `X-Content-Type-Options: nosniff` and
   `Referrer-Policy: no-referrer` for direct (non-nginx) access
+- Monitoring schedules store the validated display URL (a bundled target ignores a request-supplied
+  URL), and a schedule's history is filtered by both target id and URL, so one custom website can no
+  longer list scans belonging to another
 
 ## [0.2.0] — 2026-12-02
 

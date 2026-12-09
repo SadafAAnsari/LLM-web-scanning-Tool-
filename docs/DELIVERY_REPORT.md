@@ -20,7 +20,7 @@ The November 2026 SENTINELAI extension adds bounded attack-surface reconnaissanc
 resources and technology fingerprints, continuous monitoring with scheduling and pause/revoke controls,
 historical scan comparison, an attack-surface dashboard, an AI remediation assistant with non-stored source
 snippets, an expanded reporting engine (OWASP mapping, posture, attack surface, AI advice) and a twelve-section
-dashboard. The backend suite grew from 153 to **540 passing tests**, and the production frontend build passes
+dashboard. The backend suite grew from 153 to **547 passing tests**, and the production frontend build passes
 TypeScript checking.
 
 Extension verification used two real Juice Shop scans:
@@ -171,7 +171,7 @@ finding identity for comparisons, and every discovered resource revalidated agai
 | Audit | Append-only application events for scan lifecycle, monitoring and remediation, with secrets redacted |
 | Automation | setup, start backend/frontend, start ZAP, start Juice Shop, tests, lab, stop, install Docker |
 | Deployment | `compose.yaml`, backend/frontend Dockerfiles, nginx config |
-| GitHub hosting | CI (540 tests, `tsc` + Vite, Compose validation), GHCR publishing of `sentinelai-api`/`sentinelai-app`, and a `compose.ghcr.yaml` overlay for running the published images |
+| GitHub hosting | CI (547 tests, `tsc` + Vite, Compose validation), GHCR publishing of `sentinelai-api`/`sentinelai-app`, and a `compose.ghcr.yaml` overlay for running the published images |
 
 Backend: 37+ application files, 11 test files. Frontend: 20+ TS/TSX files after the SENTINELAI extension.
 
@@ -239,7 +239,7 @@ patch a system and the UI labels every proposal as requiring human review.
 
 | Check | Command / method | Result |
 | --- | --- | --- |
-| Backend tests | `pytest backend\tests -o addopts="" -q` | **540 passed**, 1 deprecation warning |
+| Backend tests | `pytest backend\tests -o addopts="" -q` | **547 passed**, 1 deprecation warning |
 | Resolution roadmap tests | `pytest backend\tests\test_sentinel_features.py` | rule-specific, ZAP-category, generic fallback, 404 and no-evidence-echo cases pass |
 | Resolution roadmap API | `GET /api/findings/{id}/resolution` | `200`, `generated_from=rule|category`, 4 phases, 3 hints, HTTPS references; `404` for unknown id |
 | Automatic PDF queue | UI + `localStorage` | queued scan id present after start; cleared after completion; success toast displayed |
@@ -281,7 +281,7 @@ patch a system and the UI labels every proposal as requiring human review.
 | Docker engine | `docker info` | **PASS** — server 29.9.2, context `desktop-linux` |
 | Docker Compose stack | `docker compose up -d --build`, `docker compose ps` | **PASS** — four services, all `healthy` |
 | Compose naming | `docker compose ps`, `docker images` | **PASS** — project `sentinelai`; containers `sentinelai-app`, `sentinelai-api`, `sentinelai-lab`, `sentinelai-zap`; images `sentinelai-app:local` / `sentinelai-api:local`; old `llm-web-security-scanner-*` images removed |
-| Fresh clone | `git clone` of the tracked tree, then `pytest backend/tests` | **PASS** — **540 passed**; no `.env`, database, report or `node_modules` in the clone |
+| Fresh clone | `git clone` of the tracked tree, then `pytest backend/tests` | **PASS** — **547 passed**; no `.env`, database, report or `node_modules` in the clone |
 | GitHub CI | push `1f653b8`, `.github/workflows/ci.yml` | **PASS** — backend job (Python 3.13), frontend job (`tsc --noEmit` + Vite) and Compose validation all green |
 | GHCR publishing | push `1f653b8`, `.github/workflows/publish.yml` | **PASS** — `ghcr.io/sadafaansari/sentinelai-api` and `sentinelai-app` built and pushed (`latest`, branch and SHA tags) |
 | Compose stop/start cycle | `stop-lab.ps1`, then `start-lab.ps1 -Mode docker -NoBuild` | **PASS** — four healthy again; scan history preserved |
@@ -498,7 +498,7 @@ Two Compose defects were found and fixed during this run:
 24. **`.gitignore` hid an application package.** The unanchored `reports/` rule matched `backend/app/reports/`
     as well as the generated report directory, so the first GitHub Actions run failed on a fresh checkout with
     `ModuleNotFoundError: No module named 'app.reports'`. Runtime paths are now anchored (`/data/`, `/reports/`,
-    `/logs/`, `/.runtime/`) and the package is tracked. A fresh `git clone` then ran **540 passed** and both
+    `/logs/`, `/.runtime/`) and the package is tracked. A fresh `git clone` then ran **547 passed** and both
     workflows (CI and Publish container images) went green on the same commit.
 
 ---

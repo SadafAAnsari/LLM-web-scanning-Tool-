@@ -30,7 +30,7 @@ application is secure because no alert was returned.
 | Report formats | HTML (Jinja2) and PDF (ReportLab), with attack surface, OWASP mapping and AI advice |
 | Sharing | Email, Gmail, WhatsApp, Facebook, LinkedIn, X and Telegram links, plus the native share sheet and a PDF download |
 | Deployment | Native Windows processes or Docker Compose |
-| Tests | **540 backend tests**, TypeScript type-check, production build, live Juice Shop scans |
+| Tests | **547 backend tests**, TypeScript type-check, production build, live Juice Shop scans |
 
 SENTINELAI answers one question: **can a small local language model help a human triage passive scanner
 observations without ever being trusted as the source of truth?** It extends that question to attack-surface
@@ -232,7 +232,7 @@ llm-web-security-scanner/
 │   │   ├── services/        # orchestration, monitoring, remediation, resolution guides, redaction
 │   │   ├── config.py        # typed settings (.env aware)
 │   │   └── main.py          # application factory
-│   ├── tests/               # 540 pytest tests
+│   ├── tests/               # 547 pytest tests
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -684,7 +684,7 @@ container registry:
 
 | File | What it does |
 | --- | --- |
-| `.github/workflows/ci.yml` | Runs the 540 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
+| `.github/workflows/ci.yml` | Runs the 547 backend tests, `tsc --noEmit` + `vite build`, and `docker compose config` on every push and pull request |
 | `.github/workflows/publish.yml` | Builds `sentinelai-api` and `sentinelai-app` on `main`/tags and pushes `ghcr.io/<owner>/sentinelai-api:latest` and `:sha` to the GitHub Container Registry |
 | `compose.ghcr.yaml` | Overlay that runs the published images instead of building locally |
 
@@ -1370,7 +1370,7 @@ Full evidence, including the real scan ids and timings, is in
 
 | Area | Method | Result |
 | --- | --- | --- |
-| Backend unit + integration tests | `pytest` | **PASS** - 540 tests |
+| Backend unit + integration tests | `pytest` | **PASS** - 547 tests |
 | Frontend type-check | `tsc --noEmit` | **PASS** |
 | Frontend production build | `vite build` | **PASS** - 675 modules |
 | API startup | uvicorn on `127.0.0.1:8000` | **PASS** |

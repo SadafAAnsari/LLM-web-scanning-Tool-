@@ -33,7 +33,7 @@ jobs:
         run: python -m ruff check backend
 
   backend:
-    name: Backend tests (540)
+    name: Backend tests (547)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

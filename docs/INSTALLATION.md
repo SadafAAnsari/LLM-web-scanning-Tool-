@@ -355,7 +355,7 @@ none exists. Finding list responses include `has_remediation`, so the UI only fe
 .\scripts\run-tests.ps1 -Frontend
 ```
 
-Expected backend result: `540 passed`. The frontend step runs `tsc --noEmit` and a production build; the only
+Expected backend result: `547 passed`. The frontend step runs `tsc --noEmit` and a production build; the only
 Vite message is its chunk-size advisory.
 
 Custom websites are enabled by default (`ALLOW_CUSTOM_TARGETS=true`). Set it to `false` in `.env` to restrict
@@ -469,7 +469,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Check | Command | Expected |
 | --- | --- | --- |
 | Python env | `..\.venv\Scripts\python.exe -c "import app.main"` | no error |
-| Backend tests | `.\scripts\run-tests.ps1` | `540 passed` |
+| Backend tests | `.\scripts\run-tests.ps1` | `547 passed` |
 | Frontend build | `npm.cmd run build` | exit 0 |
 | API up | `Invoke-RestMethod http://127.0.0.1:8000/api/health` | `status: ok` |
 | Juice Shop up | `Invoke-WebRequest http://127.0.0.1:3000/` | HTTP 200, title “OWASP Juice Shop” |
@@ -498,7 +498,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Settings | `GET /api/settings` | effective configuration without secrets |
 | UI up | browser at `http://127.0.0.1:8080` | all twelve sections render |
 
-Recorded on the verified machine during the SENTINELAI extension: `540 passed`; checks-only scan
+Recorded on the verified machine during the SENTINELAI extension: `547 passed`; checks-only scan
 `31c9cf1495414d60a7915ae24d59a70e` with 5 findings, automatic PDF delivery (one HTTP 200 request, valid
 `%PDF-1.4`, about 22.8 KB) and a rule-specific roadmap; checks-only scan
 `43a7c99e364140c08095d01d40712cb5` with 5 findings and no warning; 11 discovered resources; comparison
