@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -51,12 +51,12 @@ class Settings(BaseSettings):
     knowledge_base_file: str = ""
     allow_custom_targets: bool = True
     allow_private_targets: bool = False
-    request_timeout_seconds: float = 10.0
-    max_response_bytes: int = 512_000
-    scan_max_duration_seconds: int = 55
-    scan_max_requests: int = 150
-    scan_crawl_depth: int = 2
-    scan_max_concurrency: int = 2
+    request_timeout_seconds: float = Field(default=10.0, gt=0)
+    max_response_bytes: int = Field(default=512_000, gt=0)
+    scan_max_duration_seconds: int = Field(default=55, gt=0)
+    scan_max_requests: int = Field(default=150, gt=0)
+    scan_crawl_depth: int = Field(default=2, ge=1)
+    scan_max_concurrency: int = Field(default=2, ge=1)
 
     # --- Reconnaissance ---------------------------------------------------
     recon_enabled: bool = True
@@ -78,8 +78,8 @@ class Settings(BaseSettings):
 
     # --- Continuous monitoring -------------------------------------------
     monitoring_enabled: bool = True
-    monitoring_poll_seconds: int = 60
-    monitoring_max_schedules: int = 50
+    monitoring_poll_seconds: int = Field(default=60, gt=0)
+    monitoring_max_schedules: int = Field(default=50, ge=1)
 
     # --- ZAP -------------------------------------------------------------
     zap_base_url: str = "http://zap:8080"
@@ -93,12 +93,12 @@ class Settings(BaseSettings):
     ai_triage_async: bool = True
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:1.5b-instruct"
-    ollama_timeout_seconds: float = 120.0
-    ollama_max_retries: int = 2
-    ai_max_input_chars: int = 6000
-    ai_max_retrieved_docs: int = 3
-    ai_max_findings_per_scan: int = 6
-    ai_temperature: float = 0.1
+    ollama_timeout_seconds: float = Field(default=120.0, gt=0)
+    ollama_max_retries: int = Field(default=2, ge=0)
+    ai_max_input_chars: int = Field(default=6000, gt=0)
+    ai_max_retrieved_docs: int = Field(default=3, ge=0)
+    ai_max_findings_per_scan: int = Field(default=6, ge=0)
+    ai_temperature: float = Field(default=0.1, ge=0.0, le=2.0)
 
     # --- Reports ---------------------------------------------------------
     report_author: str = "Cybersecurity Student Project"
