@@ -87,6 +87,16 @@ def create_app(settings: Settings | None = None, zap_factory=None, provider=None
         allow_headers=["Content-Type"],
     )
 
+    @app.middleware("http")
+    async def add_defensive_headers(request: Request, call_next):
+        # The SPA is served by nginx with its own policy; these headers cover
+        # direct API access (for example during native development) and the
+        # JSON error responses the middleware stack produces.
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
+
     app.include_router(system.router)
     app.include_router(scans.router)
     app.include_router(findings.router)
