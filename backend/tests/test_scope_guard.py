@@ -90,6 +90,29 @@ def test_cloud_metadata_address_is_classified_and_blocked():
     assert assess_ip("8.8.8.8") == "public"
 
 
+def test_ipv4_mapped_ipv6_addresses_are_classified_by_the_wrapped_ipv4():
+    assert assess_ip("::ffff:169.254.169.254") == "metadata"
+    assert assess_ip("::ffff:169.254.170.2") == "metadata"
+    assert assess_ip("::ffff:127.0.0.1") == "loopback"
+    assert assess_ip("::ffff:10.0.0.1") == "private"
+    assert assess_ip("::ffff:8.8.8.8") == "public"
+
+
+def test_ipv4_mapped_metadata_target_is_rejected_even_in_private_mode():
+    with pytest.raises(ScopeViolation) as excinfo:
+        build_custom_target("http://[::ffff:169.254.169.254]/", allow_private=True)
+    assert excinfo.value.code == "metadata_address"
+
+
+def test_ipv6_metadata_addresses_are_blocked_even_in_private_mode():
+    assert assess_ip("fd00:ec2::254") == "metadata"
+    assert assess_ip("fd20:ce::254") == "metadata"
+    for url in ("http://[fd00:ec2::254]/", "http://[fd20:ce::254]/"):
+        with pytest.raises(ScopeViolation) as excinfo:
+            build_custom_target(url, allow_private=True)
+        assert excinfo.value.code == "metadata_address"
+
+
 def test_resolution_to_metadata_is_blocked(monkeypatch):
     monkeypatch.setattr(
         socket,
